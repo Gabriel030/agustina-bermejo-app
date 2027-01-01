@@ -44,4 +44,9 @@ describe('ReviewChangesDialog', () => {
     renderDialog({ error: { title: 'No se pudo guardar.', message: 'Probá de nuevo.' } });
     expect(screen.getByRole('alert')).toHaveTextContent('No se pudo guardar. Probá de nuevo.');
   });
+
+  it('warnsHowManyPersonalPermissionsWillBeArchived', () => {
+    renderDialog({ redundantExtensionCount: 2 });
+    expect(screen.getByText('Al guardar se archivan 2 permisos propios de personas, porque dejan de tener efecto.')).toBeInTheDocument();
+  });
 });

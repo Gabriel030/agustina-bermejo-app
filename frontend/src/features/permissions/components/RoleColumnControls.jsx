@@ -1,4 +1,4 @@
-import { MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal, UserCog } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { pluralize } from '@/features/permissions/lib/permissionGrid';
@@ -12,6 +12,18 @@ export function RoleDifferenceCount({ role }) {
     <span role="img" aria-label={label} title={label} className="flex gap-1.5 text-size-12 font-bold tabular-nums">
       {added > 0 && <span className="text-success">+{added}</span>}
       {removed > 0 && <span className="text-danger-ink">−{removed}</span>}
+    </span>
+  );
+}
+
+export function RoleExtendedPeopleCount({ role }) {
+  const count = role.extendedPersonCount ?? 0;
+  if (!count) return null;
+  const label = `${role.label}: ${pluralize(count, 'persona con permisos propios', 'personas con permisos propios')} sobre este rol`;
+  return (
+    <span role="img" aria-label={label} title={label} className="flex items-center gap-1 text-size-12 font-bold tabular-nums text-ink-soft">
+      <UserCog className="size-3.5" aria-hidden="true" />
+      {count}
     </span>
   );
 }

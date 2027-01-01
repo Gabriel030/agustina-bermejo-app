@@ -28,10 +28,10 @@ import { usePermissionDraft } from '@/features/permissions/hooks/usePermissionDr
 import { useStaffDirectory, useStaffPerson } from '@/features/permissions/hooks/useStaffDirectory';
 import { useSavePermissionChanges } from '@/features/permissions/hooks/useSavePermissionChanges';
 import { peopleByRole } from '@/features/permissions/lib/roleChange';
-import { GRID_FORBIDDEN_CODE, describeChangeCount, grantedByRole, matchesRoleFilters, permissionMatches } from '@/features/permissions/lib/permissionGrid';
+import { GRID_FORBIDDEN_CODE, countExtensionsMadeRedundant, describeChangeCount, grantedByRole, matchesRoleFilters, permissionMatches } from '@/features/permissions/lib/permissionGrid';
 import { RemoveRoleDialog } from '@/features/permissions/components/RemoveRoleDialog';
 import { RestoreRoleBaseDialog } from '@/features/permissions/components/RestoreRoleBaseDialog';
-import { RoleDifferenceCount, RoleMenu } from '@/features/permissions/components/RoleColumnControls';
+import { RoleDifferenceCount, RoleExtendedPeopleCount, RoleMenu } from '@/features/permissions/components/RoleColumnControls';
 import { RoleFormDialog } from '@/features/permissions/components/RoleFormDialog';
 import { useRoles } from '@/features/permissions/hooks/useRoles';
 import { MANAGE_ROLES_PERMISSION, RoleLabelContext, differencesByRole, gridColumns, labelResolver } from '@/features/permissions/lib/roleCatalog';
@@ -190,6 +190,7 @@ function PermissionsGrid({ catalog, grid, catalogRoles }) {
             <li key={role.id} className="flex min-h-11 items-center gap-2 text-size-13 font-semibold text-ink">
               <span className="flex-1">{role.label}</span>
               <RoleDifferenceCount role={role} />
+              <RoleExtendedPeopleCount role={role} />
               {roleActions && <RoleMenu role={role} {...roleActions} />}
             </li>
           ))}
@@ -218,6 +219,7 @@ function PermissionsGrid({ catalog, grid, catalogRoles }) {
                 {role.label}
                 <RolePermissionFilter role={role} selected={roleFilters[role.id]} onChange={(value) => changeRoleFilter(role.id, value)} />
                 {!compact && <RoleDifferenceCount role={role} />}
+                {!compact && <RoleExtendedPeopleCount role={role} />}
                 {!compact && roleActions && <RoleMenu role={role} {...roleActions} />}
               </span>
               {person?.roles.includes(role.id) && <StatusPill tone="accent" className="mt-1 block">Su rol</StatusPill>}
@@ -286,6 +288,7 @@ function PermissionsGrid({ catalog, grid, catalogRoles }) {
           changes={draft.changes}
           catalogIndex={catalogIndex}
           peopleByRole={staffByRole}
+          redundantExtensionCount={countExtensionsMadeRedundant(grid, draft.changes)}
           saving={save.isPending}
           error={saveError}
           onConfirm={confirmSave}
