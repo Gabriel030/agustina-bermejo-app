@@ -23,7 +23,7 @@ describe('AlumnoPagos', () => {
   it('renders the page title as the first heading', () => {
     renderPagos();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Pagos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Cuenta corriente' })).toBeInTheDocument();
   });
 
   it('ofrece pagar la matrícula de ingreso de una solicitud aprobada sin inscripción todavía (D-227)', async () => {
@@ -120,7 +120,7 @@ describe('AlumnoPagos', () => {
 
     expect(await screen.findByRole('heading', { name: 'Vigentes' })).toBeInTheDocument();
     expect(screen.getByText('15 %')).toBeInTheDocument();
-    await user.click(screen.getByRole('tab', { name: 'Cuotas' }));
+    await user.click(screen.getByRole('tab', { name: 'Cuenta' }));
     expect(await screen.findByPlaceholderText('Buscar concepto o carrera…')).toBeInTheDocument();
   });
 
@@ -139,6 +139,6 @@ describe('AlumnoPagos', () => {
 
     expect(await screen.findByText('Saldo a favor')).toBeInTheDocument();
     expect(screen.getByText('$ 6.000')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver mis notas de crédito' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Mis notas de crédito' })).toBeInTheDocument();
   });
 });

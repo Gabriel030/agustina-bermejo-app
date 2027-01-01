@@ -7,6 +7,7 @@ import tools.jackson.databind.ObjectMapper;
 import com.red_escuela.backend.enrollment.events.AdmissionInvoicePaidEvent;
 import com.red_escuela.backend.enrollment.dto.CreateCourseEnrollmentRequest;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
 import com.red_escuela.backend.enrollment.exception.InvalidSectionOverridesException;
 import com.red_escuela.backend.enrollment.repository.CourseEnrollmentApplicationRepository;
@@ -44,6 +45,7 @@ public class CourseEnrollmentAdmissionPaymentListener {
     public void confirmCourseEnrollmentOfPaidAdmission(AdmissionInvoicePaidEvent event) {
         List<CourseEnrollmentApplication> pending = applicationRepository.findLockedPendingByInvoiceId(event.invoiceId());
         if (pending.isEmpty()) {
+            confirmHeldSeatOfPaidAdmission(event.invoiceId());
             return;
         }
         CourseEnrollmentApplication application = pending.get(0);
@@ -54,12 +56,32 @@ public class CourseEnrollmentAdmissionPaymentListener {
         CourseEnrollment enrollment = courseEnrollmentService.enrollSelfService(application.getStudent().getId(),
                 new CreateCourseEnrollmentRequest(application.getCourse().getId(), deserializeOverrides(application.getSectionOverrides()),
                         application.getAcademicOfferingCycleId()));
+        if (enrollment.getStatus() == EnrollmentStatus.ENROLLED && application.getAgreedPriceVersionId() != null) {
+            enrollment.agreePriceVersion(application.getAgreedPriceVersionId());
+        }
         application.setCourseEnrollment(enrollment);
         applicationRepository.save(application);
         invoiceIds.forEach(invoiceId -> eventPublisher.publishEvent(
                 CourseEnrollmentConfirmedByAdmissionPaymentEvent.confirmedFor(invoiceId, enrollment.getId())));
         log.info("Inscripción a curso confirmada por el pago de la factura de admisión: solicitud={}, inscripcion={}, factura={}",
                 application.getId(), enrollment.getId(), event.invoiceId());
+    }
+
+    private void confirmHeldSeatOfPaidAdmission(Long invoiceId) {
+        List<CourseEnrollmentApplication> held = applicationRepository.findHeldByInvoiceId(invoiceId);
+        if (held.isEmpty()) {
+            return;
+        }
+        CourseEnrollmentApplication application = held.getFirst();
+        List<Long> invoiceIds = application.coveredInvoiceIds();
+        if (!courseAdmissionInvoicePort.areCourseAdmissionInvoicesSettled(invoiceIds)) {
+            return;
+        }
+        Long enrollmentId = application.getCourseEnrollment().getId();
+        if (courseEnrollmentService.confirmHeldSeat(enrollmentId)) {
+            invoiceIds.forEach(coveredId -> eventPublisher.publishEvent(
+                    CourseEnrollmentConfirmedByAdmissionPaymentEvent.confirmedFor(coveredId, enrollmentId)));
+        }
     }
 
     private Map<Long, Long> deserializeOverrides(String sectionOverridesJson) {

@@ -39,6 +39,9 @@ public class CourseEnrollmentApplication {
     @Column(name = "academic_offering_cycle_id")
     private Long academicOfferingCycleId;
 
+    @Column(name = "agreed_price_version_id")
+    private Long agreedPriceVersionId;
+
     @Column(name = "section_overrides")
     private String sectionOverrides;
 

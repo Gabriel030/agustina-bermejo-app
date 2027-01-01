@@ -6,10 +6,11 @@ import { renderWithAppCache } from '@/test/renderWithAppCache';
 import { errorBody } from '@/test/fixtures/errors';
 import { contractList } from '@/test/fixtures/fromContract';
 import { myNewsItem } from '@/test/mocks/newsItemHandlers';
-import { DocenteInicio, PreceptorInicio } from '@/features/workspace/pages/StaffHome';
+import { StaffHome } from '@/features/workspace/pages/StaffHome';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 
 vi.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['PRECEPTOR'] } }),
+  useAuth: () => ({ usuario: { nombre: 'Ana', apellido: 'Pérez', roles: ['PRECEPTOR', 'DOCENTE'] } }),
 }));
 
 const API = 'http://localhost:8080';
@@ -83,14 +84,19 @@ async function readyCard(title) {
   });
 }
 
+function renderHome(role) {
+  server.use(permissionsOf(() => [role]));
+  return renderWithAppCache(<StaffHome />, { route: `/${role}/inicio` });
+}
+
 describe('staff home news carousel', () => {
   it.each([
-    ['preceptor', PreceptorInicio, PRECEPTOR_SOURCES],
-    ['docente', DocenteInicio, TEACHER_SOURCES],
-  ])('showsThePublishedNewsOnTheTopOfThe%sHome', async (role, Home, sources) => {
+    ['preceptor', PRECEPTOR_SOURCES],
+    ['docente', TEACHER_SOURCES],
+  ])('showsThePublishedNewsOnTheTopOfThe%sHome', async (role, sources) => {
     serve(sources);
     server.use(http.get(`${API}/me/news-items`, () => HttpResponse.json([myNewsItem()])));
-    renderWithAppCache(<Home />, { route: `/${role}/inicio` });
+    renderHome(role);
     const carousel = await screen.findByRole('region', { name: 'Novedades del instituto' });
     const heading = await screen.findByRole('heading', { level: 1 });
     expect(carousel.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -99,7 +105,7 @@ describe('staff home news carousel', () => {
 
   it('takesNoSpaceWhenThereAreNoNews', async () => {
     serve(PRECEPTOR_SOURCES);
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     await readyCard('Justificaciones');
     expect(screen.queryByRole('region', { name: 'Novedades del instituto' })).not.toBeInTheDocument();
   });
@@ -110,7 +116,7 @@ describe('PreceptorInicio', () => {
     serve(PRECEPTOR_SOURCES);
     server.use(http.get(`${API}/students`, () => HttpResponse.json({ items: [], page: 0, size: 1, totalElements: 4 })));
     server.use(http.get(`${API}/waitlists`, () => HttpResponse.json({ items: [{ kind: 'COURSE', id: 3, name: 'Cosmetología Facial', termName: 'Cohorte marzo 2027', capacity: 25, occupied: 24, free: 1, waiting: 3, nextExpiry: null }], page: 0, size: 20, totalElements: 1 })));
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     const justifications = await readyCard('Justificaciones');
     expect(within(justifications).getByText('1')).toBeInTheDocument();
     expect(within(justifications).getByText('1 con más de 3 días')).toBeInTheDocument();
@@ -133,7 +139,7 @@ describe('PreceptorInicio', () => {
 
   it('starts with the oldest pending item', async () => {
     serve(PRECEPTOR_SOURCES);
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     await readyCard('Justificaciones');
     await screen.findByRole('link', { name: /Solicitudes de ingreso/ });
     expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/solicitudes-de-ingreso');
@@ -141,21 +147,21 @@ describe('PreceptorInicio', () => {
 
   it('links upcoming exam boards to the preceptor exam boards screen', async () => {
     serve(PRECEPTOR_SOURCES);
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     const links = await screen.findAllByRole('link', { name: /Didáctica/ });
     links.forEach((link) => expect(link).toHaveAttribute('href', '/mesas-de-examen'));
   });
 
   it('says everything is up to date when nothing is pending', async () => {
     serve(PRECEPTOR_SOURCES, { empty: true });
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     expect(await screen.findByText('Todo al día')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Empezar por lo más urgente' })).not.toBeInTheDocument();
   });
 
   it('keeps the other cards usable when one fails and offers a retry', async () => {
     serve(PRECEPTOR_SOURCES, { failing: ['/attendance/justifications'] });
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     const alert = await screen.findByRole('alert');
     expect(within(alert.closest('article')).getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /Solicitudes de ingreso/ })).toHaveTextContent('1');
@@ -163,7 +169,7 @@ describe('PreceptorInicio', () => {
 
   it('shows the strip with the pending types as buttons and the boards that need attention', async () => {
     serve(PRECEPTOR_SOURCES);
-    renderWithAppCache(<PreceptorInicio />, { route: '/preceptor/inicio' });
+    renderHome('preceptor');
     const strip = await screen.findByRole('region', { name: 'Estado de los demás pendientes' });
     expect(within(strip).getByText('Con pendientes')).toBeInTheDocument();
     expect(within(strip).getByRole('link', { name: /Solicitudes de ingreso/ })).toBeInTheDocument();
@@ -174,7 +180,7 @@ describe('PreceptorInicio', () => {
 describe('DocenteInicio', () => {
   it('counts only unsent evaluation configurations of careers with support text and a link label', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     const card = await readyCard('Evaluaciones sin enviar');
     expect(within(card).getByText('2')).toBeInTheDocument();
     expect(within(card).getByRole('link', { name: 'Evaluaciones sin enviar' })).toHaveAttribute('href', '/mis-comisiones');
@@ -184,7 +190,7 @@ describe('DocenteInicio', () => {
 
   it('shows the overdue count in the footer without a highlighted border', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     const card = await readyCard('Evaluaciones sin enviar');
     expect(card.className).not.toContain('border-highlight');
     expect(within(card).getByText('Fuera de plazo: 1')).toBeInTheDocument();
@@ -192,7 +198,7 @@ describe('DocenteInicio', () => {
 
   it('counts sections with unpublished grades and classes of today and links each to its screen', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     const grades = await readyCard('Notas sin publicar');
     expect(within(grades).getByText('1')).toBeInTheDocument();
     expect(within(grades).getByRole('link', { name: 'Notas sin publicar' })).toHaveAttribute('href', '/mis-comisiones');
@@ -204,7 +210,7 @@ describe('DocenteInicio', () => {
 
   it('always shows the three cards in a fixed order', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     await readyCard('Asistencia de hoy');
     await readyCard('Notas sin publicar');
     await readyCard('Evaluaciones sin enviar');
@@ -214,7 +220,7 @@ describe('DocenteInicio', () => {
 
   it('starts with the unsent configurations and shows no attendance risk card', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     await readyCard('Evaluaciones sin enviar');
     expect(await screen.findByRole('link', { name: 'Empezar por lo más urgente' })).toHaveAttribute('href', '/mis-comisiones');
     expect(screen.queryByRole('region', { name: 'Alumnos en riesgo' })).not.toBeInTheDocument();
@@ -222,13 +228,13 @@ describe('DocenteInicio', () => {
 
   it('links upcoming exam boards to the teacher exam boards screen', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     expect(await screen.findByRole('link', { name: /Didáctica/ })).toHaveAttribute('href', '/mesas-de-examen');
   });
 
   it('lists the next classes of the teacher sections linked to taking attendance', async () => {
     serve(TEACHER_SOURCES);
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     const link = await screen.findByRole('link', { name: /Gestión Cultural/ });
     expect(link).toHaveAttribute('href', '/tomar-asistencia');
     expect(link).toHaveTextContent('18:00 · DM01');
@@ -236,7 +242,7 @@ describe('DocenteInicio', () => {
 
   it('keeps the three cards marked as up to date when nothing is pending', async () => {
     serve(TEACHER_SOURCES, { empty: true });
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     const attendance = await readyCard('Asistencia de hoy');
     expect(within(attendance).getByText('0')).toBeInTheDocument();
     expect(within(attendance).getByText('Al día')).toBeInTheDocument();
@@ -246,7 +252,7 @@ describe('DocenteInicio', () => {
 
   it('shows an error with retry on the failed card without affecting the other cards', async () => {
     serve(TEACHER_SOURCES, { failing: ['/me/section-evaluation-configs'] });
-    renderWithAppCache(<DocenteInicio />, { route: '/docente/inicio' });
+    renderHome('docente');
     const alert = await screen.findByRole('alert');
     expect(within(alert.closest('article')).getByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
     expect(within(await readyCard('Notas sin publicar')).getByText('1')).toBeInTheDocument();

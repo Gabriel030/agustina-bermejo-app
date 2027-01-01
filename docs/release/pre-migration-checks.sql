@@ -1464,6 +1464,13 @@ join periods b on a.slot_id < b.slot_id and a.instructor_id = b.instructor_id an
 order by a.instructor_id, a.slot_id;
 \endif
 
+select :current_version < 797 as run_block \gset
+\if :run_block
+\echo
+\echo [V797] Matriculaciones a cursos en lista de espera (V797 solo agrega la columna seat_held_until vacia; no aborta, informativo):
+select count(*) as waitlisted_course_enrollments from course_enrollment where status = 'WAITLISTED';
+\endif
+
 select :current_version < 792 as run_block \gset
 \if :run_block
 \echo
@@ -1474,6 +1481,23 @@ join academic_offering_cycle cy on cy.id = a.academic_offering_cycle_id
 where a.course_enrollment_id is null and a.cancelled_at is null
   and (to_jsonb(cy) ->> 'start_date')::date < date_trunc('month', current_date)
 order by a.id;
+\endif
+
+select :current_version < 799 as run_block \gset
+\if :run_block
+\echo
+\echo [V799] Inscripciones a curso sin precio de cuota para fijar (no aborta: quedan sin precio pactado y se cobra el vigente):
+select enrollment.id as course_enrollment_id
+from course_enrollment enrollment
+where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
+  and not exists (select 1
+                  from price
+                           join price_version version on version.price_id = price.id
+                  where price.course_id = enrollment.course_id
+                    and price.fee_type = 'MONTHLY_INSTALLMENT'
+                    and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
+                    and version.effective_from <= current_date)
+order by enrollment.id;
 \endif
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):

@@ -24,6 +24,26 @@ function EnrolledCount({ cycleId }) {
   return Math.max(0, ...data.sections.map((section) => section.enrolled));
 }
 
+function EditionDetail({ cycle }) {
+  const window = [cycle.registrationStart, cycle.registrationEnd].map((value) => formatearFecha(value?.slice(0, 10)) ?? '—');
+  const facts = [
+    ['Último día de cursada', formatearFecha(cycle.endDate) ?? '—'],
+    ['Inscripción', `${window[0]} al ${window[1]}`],
+    ['Cupo', cycle.capacity == null ? '—' : `${cycle.capacity} alumnos`],
+    ['Creada por', cycle.createdByName],
+  ];
+  return (
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-4">
+      {facts.map(([label, value]) => (
+        <div key={label} className="min-w-0">
+          <dt className="text-size-12 font-semibold text-ink-faint">{label}</dt>
+          <dd className="mt-0.5 text-size-13-5 text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function buildColumns(locked) {
   return [
     {
@@ -143,6 +163,9 @@ export function CourseEditionsTable({ courseId, locked }) {
             isLoading={isLoading}
             onRowClick={locked ? undefined : (cycle) => navigate(editionPath(cycle.id))}
             initialSorting={[{ id: 'startDate', desc: true }]}
+            pageSize={10}
+            expandLabel={(cycle) => `Ver detalle de ${editionCode(cycle)}`}
+            renderExpanded={(row) => <EditionDetail cycle={row.original} />}
             minWidth={820}
             emptyState={<EmptyState title="No hay comisiones con esos filtros." />}
           />

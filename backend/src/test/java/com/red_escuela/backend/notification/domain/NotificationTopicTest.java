@@ -22,15 +22,11 @@ class NotificationTopicTest {
     }
 
     @Test
-    void collectionSupervisionReachesDirectorAndAdministrativeButNotPreceptor() {
-        Person director = person(1L);
-        Person administrative = person(2L);
-        Person preceptor = person(3L);
-        when(finder.findByRoleName("DIRECTOR")).thenReturn(List.of(director));
-        when(finder.findByRoleName("ADMINISTRATIVO")).thenReturn(List.of(administrative));
-        when(finder.findByRoleName("PRECEPTOR")).thenReturn(List.of(preceptor));
+    void collectionSupervisionReachesOnlyHoldersOfItsNoticePermission() {
+        Person holder = person(1L);
+        when(finder.findByPermission("notice.collection_supervision")).thenReturn(List.of(holder));
 
-        assertThat(NotificationTopic.COLLECTION_SUPERVISION.resolve(finder)).containsExactlyInAnyOrder(director, administrative);
+        assertThat(NotificationTopic.COLLECTION_SUPERVISION.resolve(finder)).containsExactly(holder);
     }
 
     @Test

@@ -243,8 +243,9 @@ class WaitlistPromoterTest {
         }
 
         @Override
-        public void promote(Long enrollmentId) {
+        public boolean promote(Long enrollmentId) {
             promoted.add(enrollmentId);
+            return true;
         }
 
         @Override

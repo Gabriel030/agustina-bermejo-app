@@ -30,7 +30,7 @@ public class CourseOccupiedSeatsCounter implements CourseOccupiedSeatsPort {
         if (editionIds.isEmpty()) {
             return Map.of();
         }
-        return courseEnrollmentRepository.countByEditionIds(editionIds, OCCUPYING_STATUSES).stream()
+        return courseEnrollmentRepository.countTakenSeatsByEditionIds(editionIds, OCCUPYING_STATUSES).stream()
                 .collect(Collectors.toMap(TargetStudentCount::getTargetId, TargetStudentCount::getTotal));
     }
 }

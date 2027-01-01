@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { DatePicker } from '@/components/DatePicker';
+import { DisabledReason } from '@/components/DisabledReason';
 import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { editionValue } from '@/features/academic-structure/lib/courseOpening';
@@ -22,7 +23,21 @@ function Field({ label, children }) {
   );
 }
 
-export function CourseEditionFields({ values, course, onChange, lockedFields = [], minCapacity = 1 }) {
+export function LockedField({ label, value, reason }) {
+  return (
+    <Field label={label}>
+      {(id) => (
+        <div className="flex flex-col [&>span]:w-full">
+          <DisabledReason reason={reason}>
+            <Input id={id} value={value} disabled readOnly />
+          </DisabledReason>
+        </div>
+      )}
+    </Field>
+  );
+}
+
+export function CourseEditionFields({ values, course, onChange, lockedReasons = {}, minCapacity = 1, children }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Modalidad">
@@ -39,9 +54,16 @@ export function CourseEditionFields({ values, course, onChange, lockedFields = [
       </Field>
       {DATE_FIELDS.map(([name, label]) => (
         <Field key={name} label={label}>
-          {(id) => <DatePicker id={id} value={values[name]} disabled={lockedFields.includes(name)} onChange={(value) => onChange(name, value)} />}
+          {(id) => (
+            <div className="flex flex-col [&>span]:w-full [&_button]:w-full">
+              <DisabledReason reason={lockedReasons[name]}>
+                <DatePicker id={id} value={values[name]} disabled={!!lockedReasons[name]} onChange={(value) => onChange(name, value)} />
+              </DisabledReason>
+            </div>
+          )}
         </Field>
       ))}
+      {children}
     </div>
   );
 }

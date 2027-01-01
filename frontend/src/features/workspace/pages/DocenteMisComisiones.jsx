@@ -72,6 +72,12 @@ const CURRENT_COLUMNS = [
     ),
   },
   {
+    id: 'period',
+    header: 'Cursada',
+    accessorFn: (row) => row.termEndDate ?? '',
+    cell: ({ row }) => <span className="tabular-nums">{row.original.period ?? '—'}</span>,
+  },
+  {
     id: 'students',
     header: 'Alumnos',
     accessorFn: (row) => row.students ?? 0,
@@ -113,7 +119,7 @@ const HISTORY_COLUMNS = [
   SECTION_COLUMN,
   {
     id: 'period',
-    header: 'Período',
+    header: 'Cursada',
     accessorFn: (row) => row.termEndDate ?? '',
     cell: ({ row }) => row.original.period ?? '—',
   },

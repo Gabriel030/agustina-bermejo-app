@@ -9,6 +9,8 @@ import { ATTENTION_LIMIT, boardsNeedingAttention } from '@/features/workspace/li
 import { daysSince } from '@/lib/aprobaciones';
 
 const DELAYED_DAYS = 3;
+const APPLICATIONS_CARD = { id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' };
+const CLOSURES_CARD = { id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' };
 
 const BILLING_PENDING_SEARCH = { statuses: ['PENDING'], sort: 'EXPIRES_ON', descending: false, page: 0, size: 50 };
 const CLOSURES_WAITING = { status: 'TEACHER_CONFIRMED', termId: '', q: '', page: 1 };
@@ -47,7 +49,7 @@ function delayedFoot(items, dateField) {
   return delayed > 0 ? `${delayed} con más de ${DELAYED_DAYS} días` : null;
 }
 
-function attendanceCards(role, justifications, attendanceChanges, { compact = false } = {}) {
+function attendanceCards(justifications, attendanceChanges, { compact = false } = {}) {
   const justificationCard = pagedCard({ id: 'justifications', title: 'Justificaciones', icon: 'clip', to: '/solicitudes-de-asistencia?tab=justificaciones', unit: 'pendientes', tip: 'Justificaciones de inasistencia que esperan revisión.' }, justifications, 'classDate');
   const changesCard = listCard({ id: 'attendanceChanges', title: 'Cambios de asistencia', icon: 'userCheck', to: '/solicitudes-de-asistencia?tab=correcciones', unit: 'pendientes', tip: 'Cambios de asistencia pedidos por docentes que esperan aprobación.' }, attendanceChanges, 'createdAt');
   if (!compact) return [justificationCard, changesCard];
@@ -57,42 +59,6 @@ function attendanceCards(role, justifications, attendanceChanges, { compact = fa
       ? { ...justificationCard, linkLabel: 'Ver solicitudes', tone: 'neutral', foot: delayedFoot(justificationItems, 'classDate') }
       : justificationCard,
     { ...changesCard, compact: true },
-  ];
-}
-
-export function useAdministrativeHomeCards(role) {
-  const graduations = useEgresosPorVerificar();
-  const certificates = usePendingRegularRequests();
-  const applications = usePendingApplications();
-  const justifications = useJustificacionesPendientes();
-  const attendanceChanges = useSolicitudesPendientes();
-  const closures = useClosureList(CLOSURES_WAITING);
-
-  return [
-    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/egresos-por-verificar', unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
-    listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: '/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
-    ...attendanceCards(role, justifications, attendanceChanges),
-    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
-  ];
-}
-
-export function usePreceptorHomeCards() {
-  const applications = usePendingApplications();
-  const justifications = useJustificacionesPendientes();
-  const attendanceChanges = useSolicitudesPendientes();
-  const documents = useAlumnos({ status: 'ACTIVE', onboardingStatus: 'CONFIRMADO', missingDocuments: true, page: 0, size: 1 });
-  const waitlists = useWaitlists({ withFreeSeat: true, page: 0 });
-
-  return [
-    ...attendanceCards('preceptor', justifications, attendanceChanges, { compact: true }),
-    { ...listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'), compact: true },
-    pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/alumnos?documentacion=pendiente', unit: 'alumnos', support: 'Les falta al menos un documento', linkLabel: 'Ver en el padrón', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null),
-    toCard(
-      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', compact: true, to: '/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
-      [waitlists],
-      () => ({ count: waitlists.data?.totalElements ?? waitlists.data?.items?.length ?? 0, ageDays: null }),
-    ),
   ];
 }
 
@@ -140,32 +106,94 @@ function studentsInDebtCard(dashboard, summary) {
   );
 }
 
-export function useAdministrativoSummaryCards({ billingEnabled }) {
+export function useGraduationsTaskCards() {
   const graduations = useEgresosPorVerificar();
+  return [listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/egresos-por-verificar', unit: 'pendientes', tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt')];
+}
+
+export function useCertificatesTaskCards() {
+  const certificates = usePendingRegularRequests();
+  return [listCard({ id: 'certificates', title: 'Constancias solicitadas', icon: 'file', to: '/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt')];
+}
+
+export function useApplicationsTaskCards() {
+  const applications = usePendingApplications();
+  return [listCard(APPLICATIONS_CARD, applications, 'requestedAt')];
+}
+
+export function useSubdirectorAttendanceCards() {
   const justifications = useJustificacionesPendientes();
   const attendanceChanges = useSolicitudesPendientes();
-  const risk = useAttendanceRiskCount();
-  const dashboard = useFinancialDashboard({ enabled: billingEnabled });
-  const accountStatementsSummary = useAccountStatementsSummary({ enabled: billingEnabled });
+  return attendanceCards(justifications, attendanceChanges);
+}
 
+export function useClosuresTaskCards() {
+  const closures = useClosureList(CLOSURES_WAITING);
+  return [closuresCard(CLOSURES_CARD, closures)];
+}
+
+export function usePreceptorAttendanceCards() {
+  const justifications = useJustificacionesPendientes();
+  const attendanceChanges = useSolicitudesPendientes();
+  return attendanceCards(justifications, attendanceChanges, { compact: true });
+}
+
+export function usePreceptorApplicationsCards() {
+  const applications = usePendingApplications();
+  return [{ ...listCard(APPLICATIONS_CARD, applications, 'requestedAt'), compact: true }];
+}
+
+export function useDocumentsTaskCards() {
+  const documents = useAlumnos({ status: 'ACTIVE', onboardingStatus: 'CONFIRMADO', missingDocuments: true, page: 0, size: 1 });
+  return [pagedCard({ id: 'documents', title: 'Documentación pendiente', icon: 'file', to: '/alumnos?documentacion=pendiente', unit: 'alumnos', support: 'Les falta al menos un documento', linkLabel: 'Ver en el padrón', tip: 'Alumnos activos a los que les falta algún documento obligatorio.' }, documents, null)];
+}
+
+export function useWaitlistsTaskCards() {
+  const waitlists = useWaitlists({ withFreeSeat: true, page: 0 });
   return [
-    attendanceRequestsCard(justifications, attendanceChanges),
-    listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/egresos-por-verificar', unit: 'pendientes', chevron: true, tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt'),
-    ...(billingEnabled ? [studentsInDebtCard(dashboard, accountStatementsSummary)] : []),
-    attendanceRiskCard(risk),
+    toCard(
+      { id: 'waitlists', title: 'Listas de espera con cupo libre', icon: 'seat', compact: true, to: '/inscripciones/listas-de-espera?withFreeSeat=true', unit: 'listas', tip: 'Comisiones y cursos con lugar libre y personas esperando: hay que promover a alguien.' },
+      [waitlists],
+      () => ({ count: waitlists.data?.totalElements ?? waitlists.data?.items?.length ?? 0, ageDays: null }),
+    ),
   ];
 }
 
-export function useAdministrativoPendingCards() {
-  const applications = usePendingApplications();
-  const certificates = usePendingRegularRequests();
-  const closures = useClosureList(CLOSURES_WAITING);
+export function useAttendanceRequestsSummaryCards() {
+  const justifications = useJustificacionesPendientes();
+  const attendanceChanges = useSolicitudesPendientes();
+  return [attendanceRequestsCard(justifications, attendanceChanges)];
+}
 
-  return [
-    listCard({ id: 'applications', title: 'Solicitudes de ingreso', icon: 'userPlus', to: '/solicitudes-de-ingreso', unit: 'pendientes', tip: 'Postulantes con solicitud de ingreso sin resolver.' }, applications, 'requestedAt'),
-    listCard({ id: 'certificates', title: 'Constancias pedidas', icon: 'file', to: '/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt'),
-    closuresCard({ id: 'closures', title: 'Cierres a aprobar', icon: 'lock', to: '/cierres-de-comision?status=TEACHER_CONFIRMED', unit: 'pendientes', tip: 'Cierres de comisión que esperan la aprobación administrativa.' }, closures),
-  ];
+export function useGraduationsSummaryCards() {
+  const graduations = useEgresosPorVerificar();
+  return [listCard({ id: 'graduations', title: 'Egresos por verificar', icon: 'cap', to: '/egresos-por-verificar', unit: 'pendientes', chevron: true, tip: 'Solicitudes de egreso a las que les falta verificar la documentación antes de elevarlas a Dirección.' }, graduations, 'requestedAt')];
+}
+
+export function useStudentsInDebtSummaryCards() {
+  const dashboard = useFinancialDashboard({ enabled: true });
+  const summary = useAccountStatementsSummary({ enabled: true });
+  return [studentsInDebtCard(dashboard, summary)];
+}
+
+export function useAttendanceRiskSummaryCards() {
+  const risk = useAttendanceRiskCount();
+  return [attendanceRiskCard(risk)];
+}
+
+export function usePendingApplicationsCards() {
+  const applications = usePendingApplications();
+  return [listCard(APPLICATIONS_CARD, applications, 'requestedAt')];
+}
+
+export function usePendingCertificatesCards() {
+  const certificates = usePendingRegularRequests();
+  return [listCard({ id: 'certificates', title: 'Constancias pedidas', icon: 'file', to: '/constancias', unit: 'pendientes', tip: 'Constancias que pidieron los alumnos y todavía no se emitieron.' }, certificates, 'requestedAt')];
+}
+
+export function usePendingClosuresCards() {
+  const closures = useClosureList(CLOSURES_WAITING);
+  return [closuresCard(CLOSURES_CARD, closures)];
 }
 
 export function usePreceptorExamBoardsAttention() {

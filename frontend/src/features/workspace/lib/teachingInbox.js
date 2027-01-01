@@ -108,6 +108,13 @@ function periodOf(start, end) {
   return `${startMonth <= 6 ? '1er' : '2º'} cuatr. ${startYear}`;
 }
 
+function courseDatesOf(start, end) {
+  if (!start || !end) return null;
+  const [startDay, endDay] = [start, end].map((value) => value.slice(0, 10).split('-').reverse());
+  const from = startDay[2] === endDay[2] ? startDay.slice(0, 2) : startDay;
+  return `${from.join('/')} al ${endDay.join('/')}`;
+}
+
 function actionTargetOf(state, section, destination) {
   const isCourse = section.type === 'COURSE';
   if (state === PENDING_STATES.GRADES_UNPUBLISHED) {
@@ -139,7 +146,7 @@ function toRow(section, config, progress, progressLoaded) {
     state,
     detail: pendingDetailOf(state, config, progress),
     resultLabel: progressLoaded ? formatResult(progress?.result) : null,
-    period: periodOf(section.termStartDate, section.termEndDate),
+    period: isCourse ? courseDatesOf(section.termStartDate, section.termEndDate) : periodOf(section.termStartDate, section.termEndDate),
     termEndDate: section.termEndDate,
     closed,
     past: closed || termEnded,

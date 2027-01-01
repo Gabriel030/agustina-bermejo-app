@@ -12,6 +12,9 @@ final class PermissionRoleEligibility {
     private static final Set<String> BILLING_PERMISSIONS_FOR_ANY_ROLE = Set.of("billing.view_amounts");
     private static final Set<String> BILLING_PERMISSIONS_FOR_FINANCE_ROLES = Set.of(
             "billing.read_student_billing", "billing.read_student_billing_overview", "billing.read_bank_transfer_receipts");
+    private static final Set<String> MONEY_NOTICE_PERMISSIONS = Set.of(
+            "notice.discount_supervision", "notice.payment_proof_secretariat", "notice.collection_supervision",
+            "notice.payment_reversal_supervision", "notice.billing_run_supervision");
     private static final Set<String> STAFF_ONLY_PERMISSIONS = Set.of(
             "crm.approve_budget_exception", "crm.approve_discount_offer_above_threshold", "crm.configure_discount_offer_threshold",
             "crm.manage_budget", "crm.manage_campaign", "crm.reassign_collection",
@@ -29,7 +32,7 @@ final class PermissionRoleEligibility {
         if (BILLING_PERMISSIONS_FOR_ANY_ROLE.contains(code)) {
             return true;
         }
-        if (BILLING_MODULE.equals(permission.getModule())) {
+        if (BILLING_MODULE.equals(permission.getModule()) || MONEY_NOTICE_PERMISSIONS.contains(code)) {
             return role.getMoneyAccess() != MoneyAccess.NONE;
         }
         if (STAFF_ONLY_PERMISSIONS.contains(code)) {

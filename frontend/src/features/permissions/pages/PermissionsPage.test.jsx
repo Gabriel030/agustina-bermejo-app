@@ -22,7 +22,7 @@ function bigCatalog(count) {
       module: `announcement${moduleIndex}`,
       permissions: Array.from({ length: Math.min(10, count - moduleIndex * 10) }, (_, index) => {
         const number = moduleIndex * 10 + index;
-        return { code: `announcement${moduleIndex}.perm${number}`, description: `Permiso ${number}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false };
+        return { code: `announcement${moduleIndex}.perm${number}`, description: `Permiso ${number}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' };
       }),
     })),
   };
@@ -121,7 +121,7 @@ describe('PermissionsPage', () => {
           modules: [
             {
               module: 'announcement',
-              permissions: Array.from({ length: 25 }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false })),
+              permissions: Array.from({ length: 25 }, (_, index) => ({ code: `announcement.perm${index}`, description: `Permiso ${index}`, fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' })),
             },
           ],
         }),
@@ -150,8 +150,8 @@ describe('PermissionsPage', () => {
       http.get(`${API}/permissions/catalog`, () =>
         HttpResponse.json({
           modules: [
-            { module: 'attendance', permissions: [{ code: 'attendance.register', description: 'Registrar asistencia', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
-            { module: 'audit', permissions: [{ code: 'audit.read', description: 'Ver auditoría', fixedToDirector: false, directorIrrevocable: false, sensitive: false }] },
+            { module: 'attendance', permissions: [{ code: 'attendance.register', description: 'Registrar asistencia', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }] },
+            { module: 'audit', permissions: [{ code: 'audit.read', description: 'Ver auditoría', fixedToDirector: false, directorIrrevocable: false, sensitive: false, kind: 'CHANGE' }] },
           ],
         }),
       ),
@@ -305,7 +305,7 @@ describe('PermissionsPage', () => {
     unmount();
 
     const grid = permissionGrid();
-    grid.roles.splice(1, 0, { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'] });
+    grid.roles.splice(1, 0, { role: 'SUBDIRECTOR', permissionCodes: ['announcement.create'], addedPermissionCodes: [], removedPermissionCodes: [] });
     server.use(http.get(`${API}/permissions/grid`, () => HttpResponse.json(grid)));
     renderWithProviders(<PermissionsPage />);
     await openModule(user);

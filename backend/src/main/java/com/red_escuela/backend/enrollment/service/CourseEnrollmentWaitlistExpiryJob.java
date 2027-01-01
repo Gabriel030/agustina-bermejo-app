@@ -21,7 +21,11 @@ public class CourseEnrollmentWaitlistExpiryJob {
     private final Clock clock;
     private final ScheduledJobItemCounter itemCounter;
 
-    public CourseEnrollmentWaitlistExpiryJob(CourseCatalogFinder courseCatalogFinder, CourseWaitlistExpiration courseWaitlistExpiration, Clock clock, ScheduledJobItemCounter itemCounter) {
+    private final CourseSeatHolds seatHolds;
+
+    public CourseEnrollmentWaitlistExpiryJob(CourseCatalogFinder courseCatalogFinder, CourseWaitlistExpiration courseWaitlistExpiration, Clock clock, ScheduledJobItemCounter itemCounter,
+                                             CourseSeatHolds seatHolds) {
+        this.seatHolds = seatHolds;
         this.courseCatalogFinder = courseCatalogFinder;
         this.courseWaitlistExpiration = courseWaitlistExpiration;
         this.clock = clock;
@@ -31,6 +35,7 @@ public class CourseEnrollmentWaitlistExpiryJob {
     @Scheduled(cron = "0 0 8 * * *", zone = "${app.timezone}")
     @SchedulerLock(name = "CourseEnrollmentWaitlistExpiryJob", lockAtMostFor = "PT30M")
     public void expireWaitlists() {
+        releaseExpiredSeatHolds();
         LocalDate today = LocalDate.now(clock);
         log.info("Vencimiento de listas de espera iniciado: fecha={}", today);
         long start = System.currentTimeMillis();
@@ -51,5 +56,17 @@ public class CourseEnrollmentWaitlistExpiryJob {
         }
         log.info("Vencimiento de listas de espera finalizado: candidatas={}, procesadas={}, fallidas={}, duracion={}ms",
                 candidates, processed, failed, System.currentTimeMillis() - start);
+    }
+
+    private void releaseExpiredSeatHolds() {
+        for (Long enrollmentId : seatHolds.findExpiredSeatHoldIds()) {
+            try {
+                seatHolds.releaseExpiredSeat(enrollmentId);
+                itemCounter.success(JOB);
+            } catch (RuntimeException e) {
+                itemCounter.failure(JOB);
+                log.error("No se pudo liberar la reserva de la matriculación {}", enrollmentId, e);
+            }
+        }
     }
 }

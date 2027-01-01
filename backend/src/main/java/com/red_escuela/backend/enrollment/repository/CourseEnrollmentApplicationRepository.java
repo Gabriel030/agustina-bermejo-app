@@ -24,6 +24,12 @@ public interface CourseEnrollmentApplicationRepository extends JpaRepository<Cou
     @org.springframework.data.jpa.repository.Query("select count(a) > 0 from CourseEnrollmentApplication a where (a.invoiceId = :invoiceId or :invoiceId member of a.admissionInvoiceIds) and a.courseEnrollment is null and a.cancelledAt is null")
     boolean existsPendingByInvoiceId(@org.springframework.data.repository.query.Param("invoiceId") Long invoiceId);
 
+    @Query("select a from CourseEnrollmentApplication a join a.courseEnrollment e where (a.invoiceId = :invoiceId or :invoiceId member of a.admissionInvoiceIds) and e.status = com.red_escuela.backend.enrollment.entity.EnrollmentStatus.WAITLISTED and e.seatHeldUntil is not null and a.cancelledAt is null order by a.id desc")
+    List<CourseEnrollmentApplication> findHeldByInvoiceId(@Param("invoiceId") Long invoiceId);
+
+    @Query("select a from CourseEnrollmentApplication a where a.courseEnrollment.id = :courseEnrollmentId and a.cancelledAt is null order by a.id desc")
+    List<CourseEnrollmentApplication> findActiveByCourseEnrollmentId(@Param("courseEnrollmentId") Long courseEnrollmentId);
+
     List<CourseEnrollmentApplication> findByStudentIdOrderByIdDesc(Long studentId);
 
     @Query("select a.paymentReceiptId from CourseEnrollmentApplication a where a.student.id = :studentId and a.course.id = :courseId and a.paymentReceiptId is not null")

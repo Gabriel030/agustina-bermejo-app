@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Megaphone } from 'lucide-react';
 import { Card } from '@/components/Card';
+import { InfoTip } from '@/components/InfoTip';
+import { formatMoney } from '@/lib/billing';
 import { OfferingImage } from '@/components/OfferingImage';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -23,6 +25,31 @@ function CampaignMark({ item, campaign, pending }) {
           {`Campaña: ${campaign.name}`}
         </StatusPill>
       )}
+    </div>
+  );
+}
+
+function CourseFacts({ item }) {
+  if (item.kind !== 'course') return null;
+  const [next, ...later] = item.starts;
+  return (
+    <div className="flex flex-col gap-1">
+      {next && (
+        <div className="flex items-center gap-2 text-size-13 text-ink-soft">
+          <span>{`Próximo inicio ${next.text}`}</span>
+          {later.length > 0 && (
+            <InfoTip label={`Otras fechas de ${item.name}`}>
+              <p className="font-semibold text-ink">Otras fechas</p>
+              <ul className="mt-1">
+                {later.map((start) => (
+                  <li key={start.id}>{start.text}</li>
+                ))}
+              </ul>
+            </InfoTip>
+          )}
+        </div>
+      )}
+      {item.price && <p className="font-semibold text-ink">{formatMoney(item.price)}</p>}
     </div>
   );
 }
@@ -59,6 +86,7 @@ export function OfferingCard({ item, badge, campaign, campaignPending = false })
             ))}
           </div>
         )}
+        <CourseFacts item={item} />
         <div className="mt-auto flex justify-end pt-1 max-sm:[&>a]:w-full">
           <Button asChild variant="outline" className="min-h-11 sm:min-h-9">
             <Link to={item.to} aria-label={`Ver detalle de ${item.name}`}>

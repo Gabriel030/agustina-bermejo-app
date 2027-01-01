@@ -430,7 +430,7 @@ jobs:
   backend:
     runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [changes, backend-tests, backend-extra-tests, demo-seed, docs-guard]
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (needs.changes.result != 'success' || needs.changes.outputs.relevant == 'true' || needs.changes.outputs.docs_guard == 'true' || needs.changes.outputs.run_demo_seed == 'true')
     permissions:
       contents: read
       actions: read
@@ -721,7 +721,7 @@ jobs:
   frontend:
     runs-on: ${{ (vars.CI_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.CI_RUNNER) || 'ubuntu-latest' }}
     needs: [changes, frontend-checks, frontend-tests]
-    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (needs.changes.result != 'success' || needs.changes.outputs.frontend == 'true')
     steps:
       - name: Aggregate the frontend results
         shell: bash
