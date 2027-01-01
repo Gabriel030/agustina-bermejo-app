@@ -34,7 +34,18 @@ public record InvoiceIssuingRequest(
         Long subjectId,
         Long examBoardRegistrationId,
         String idempotencyKey,
-        StatusChangeActor actor) {
+        StatusChangeActor actor,
+        LocalDate courseStartDate) {
+
+    public InvoiceIssuingRequest(Long studentId, Long programEnrollmentId, Long courseEnrollmentId, Long programId, Long courseId, Long cohortId,
+                                 FeeType feeType, YearMonth period, LocalDate dueDate, LocalDate pricingDate, InvoiceIssuingReason issuingReason,
+                                 Long paymentPlanSelectionId, Long templateId, Integer enrollmentFeeSlot, boolean entryEnrollmentFee,
+                                 NonNegativeMoney explicitAmount, String description, Long subjectId, Long examBoardRegistrationId,
+                                 String idempotencyKey, StatusChangeActor actor) {
+        this(studentId, programEnrollmentId, courseEnrollmentId, programId, courseId, cohortId, feeType, period, dueDate, pricingDate, issuingReason,
+                paymentPlanSelectionId, templateId, enrollmentFeeSlot, entryEnrollmentFee, explicitAmount, description, subjectId,
+                examBoardRegistrationId, idempotencyKey, actor, null);
+    }
 
     public InvoiceIssuingRequest {
         Objects.requireNonNull(studentId, "studentId");
