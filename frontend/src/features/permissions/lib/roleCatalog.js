@@ -25,11 +25,11 @@ export const RoleLabelContext = createContext(roleLabel);
 export const useRoleLabel = () => useContext(RoleLabelContext);
 
 export function gridColumns(grid, roles) {
-  const present = new Set(grid.roles.map((entry) => entry.role));
+  const present = new Map(grid.roles.map((entry) => [entry.role, entry]));
   return [...(roles ?? [])]
     .filter((role) => present.has(role.code))
     .sort((left, right) => left.displayOrder - right.displayOrder)
-    .map((role) => ({ ...role, id: role.code, label: catalogRoleLabel(role) }));
+    .map((role) => ({ ...role, id: role.code, label: catalogRoleLabel(role), extendedPersonCount: present.get(role.code).extendedPersonCount ?? 0 }));
 }
 
 export function assignableRoles(roles) {

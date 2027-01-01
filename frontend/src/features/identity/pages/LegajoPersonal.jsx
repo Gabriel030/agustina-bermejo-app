@@ -1,3 +1,5 @@
+import { isCustomRole } from '@/lib/activeRole';
+import { useRoleCatalog } from '@/hooks/useRoleCatalog';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from '@/components/ui/toast-store';
@@ -65,6 +67,7 @@ export function LegajoPersonal() {
   const [pendingEmail, setPendingEmail] = useState(null);
   const [resetBlocked, setResetBlocked] = useState(false);
 
+  const { labelOf } = useRoleCatalog({ enabled: Boolean(legajo?.roles.some(isCustomRole)) });
   const puedeAccionar = !!legajo && canManageStaffRoles(usuario?.roles, legajo.roles);
 
   const withdrawMutation = useWithdrawPersonal(id);
@@ -92,7 +95,7 @@ export function LegajoPersonal() {
         isReady ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span>
-              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? role).join(' · ')} · DNI {legajo.dni}
+              {legajo.roles.map((role) => ETIQUETA_ROL[role] ?? labelOf(role)).join(' · ')} · DNI {legajo.dni}
             </span>
             {badge && <StatusPill tone={badge.tone}>{badge.label}</StatusPill>}
             {legajo.status === 'ACTIVE' && <AccountStatusPill status={legajo.accountStatus} />}

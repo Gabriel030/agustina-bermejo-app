@@ -8564,6 +8564,9 @@
       },
       "CreateLatePaymentSettingsRequest" : {
         "properties" : {
+          "blockNewEnrollmentsWhenOverdue" : {
+            "type" : "boolean"
+          },
           "dailyLateFeeRatePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
@@ -17357,6 +17360,9 @@
       },
       "LatePaymentSettingsResponse" : {
         "properties" : {
+          "blockNewEnrollmentsWhenOverdue" : {
+            "type" : "boolean"
+          },
           "dailyLateFeeRatePercent" : {
             "description" : "Porcentaje en puntos, de 0 a 100 (por ejemplo 12.5 es 12,5 %)",
             "maximum" : 100,
@@ -17387,7 +17393,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
+        "required" : [ "blockNewEnrollmentsWhenOverdue", "dailyLateFeeRatePercent", "effectiveFrom", "gracePeriodDays", "id", "lateFeeChargingEnabled", "suspensionAfterDays", "suspensionAfterInvoiceCount" ],
         "type" : "object"
       },
       "Layers" : {
@@ -21857,6 +21863,19 @@
           }
         },
         "required" : [ "modules" ],
+        "type" : "object"
+      },
+      "PermissionExtensionCountResponse" : {
+        "properties" : {
+          "permissionCode" : {
+            "type" : "string"
+          },
+          "personCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "permissionCode", "personCount" ],
         "type" : "object"
       },
       "PermissionGridChange" : {
@@ -27677,6 +27696,16 @@
             },
             "type" : "array"
           },
+          "extendedPersonCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "extensionCounts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PermissionExtensionCountResponse"
+            },
+            "type" : "array"
+          },
           "permissionCodes" : {
             "items" : {
               "type" : "string"
@@ -27693,7 +27722,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "addedPermissionCodes", "permissionCodes", "removedPermissionCodes", "role" ],
+        "required" : [ "addedPermissionCodes", "extendedPersonCount", "extensionCounts", "permissionCodes", "removedPermissionCodes", "role" ],
         "type" : "object"
       },
       "RoleResponse" : {
