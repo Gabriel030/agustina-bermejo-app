@@ -3,7 +3,6 @@ package com.red_escuela.backend.academicstructure.controller;
 import com.red_escuela.backend.academicstructure.dto.CohortReadinessResponse;
 import com.red_escuela.backend.academicstructure.dto.ProgramCohortCatalogResponse;
 import com.red_escuela.backend.academicstructure.usecase.cohort.ListProgramCohortsForProgramUseCase;
-import org.springframework.security.access.prepost.PreAuthorize;
 import com.red_escuela.backend.academicstructure.dto.CohortResponsiblePreceptorResponse;
 import com.red_escuela.backend.academicstructure.dto.CreateProgramTermCohortRequest;
 import com.red_escuela.backend.academicstructure.dto.UpdateCohortResponsiblesRequest;
@@ -17,6 +16,7 @@ import com.red_escuela.backend.academicstructure.usecase.cohort.CreateProgramTer
 import com.red_escuela.backend.academicstructure.usecase.cohort.GetProgramCohortReadinessUseCase;
 import com.red_escuela.backend.academicstructure.usecase.cohort.OpenProgramCohortUseCase;
 import com.red_escuela.backend.shared.permission.RequiresPermission;
+import com.red_escuela.backend.shared.permission.OpenToAuthenticated;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -58,8 +58,8 @@ public class ProgramCohortController {
         this.getProgramCohortReadinessUseCase = getProgramCohortReadinessUseCase;
     }
 
+    @OpenToAuthenticated
     @GetMapping("/programs/{id}/cohorts")
-    @PreAuthorize("isAuthenticated()")
     public List<ProgramCohortCatalogResponse> listProgramCohorts(@PathVariable Long id) {
         return listProgramCohortsForProgramUseCase.list(id);
     }
