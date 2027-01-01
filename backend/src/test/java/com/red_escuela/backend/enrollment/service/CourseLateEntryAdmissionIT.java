@@ -26,6 +26,19 @@ import com.red_escuela.backend.shared.time.MutableClock;
 import com.red_escuela.backend.testsupport.CourseEditionFixtures;
 import com.red_escuela.backend.testsupport.TermFixtures;
 import jakarta.persistence.EntityManager;
+import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
+import com.red_escuela.backend.billing.payment.dto.RegisterCashPaymentRequest;
+import com.red_escuela.backend.billing.payment.usecase.RegisterCashPaymentUseCase;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import java.time.LocalDateTime;
+import com.red_escuela.backend.billing.invoice.repository.InvoiceRepository;
+import com.red_escuela.backend.billing.payment.usecase.PreviewCashPaymentUseCase;
+import com.red_escuela.backend.shared.domain.Money;
+import com.red_escuela.backend.billing.service.MonthlyInstallmentRowProcessor;
+import com.red_escuela.backend.enrollment.api.CourseAdmissionReceiptSubmissionPort;
+import com.red_escuela.backend.enrollment.dto.CourseTransferReceiptForm;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -62,6 +75,14 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
     @Autowired private TransactionTemplate transactionTemplate;
     @Autowired private EntityManager entityManager;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private CourseEnrollmentService courseEnrollmentService;
+    @Autowired private CourseSeatHolds seatHolds;
+    @Autowired private CourseEnrollmentWaitlistExpiryJob expiryJob;
+    @Autowired private InvoiceRepository invoiceRepository;
+    @Autowired private PreviewCashPaymentUseCase previewCashPaymentUseCase;
+    @Autowired private RegisterCashPaymentUseCase registerCashPaymentUseCase;
+    @Autowired private MonthlyInstallmentRowProcessor rowProcessor;
+    @Autowired private CourseAdmissionReceiptSubmissionPort receiptSubmissionPort;
 
     private record LateCourse(Long courseId, Long editionId) {
     }
@@ -104,6 +125,10 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
     }
 
     private LateCourse persistStartedCourse(int durationMonths) {
+        return persistStartedCourse(durationMonths, 20);
+    }
+
+    private LateCourse persistStartedCourse(int durationMonths, int capacity) {
         return transactionTemplate.execute(status -> {
             Term term = TermFixtures.newTerm();
             term.setStartDate(LocalDate.of(2030, 3, 1).atStartOfDay());
@@ -115,7 +140,7 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
             course.setVisibleInCatalog(true);
             course.setName("Curso " + System.nanoTime());
             course.setTerm(term);
-            course.setCapacity(20);
+            course.setCapacity(capacity);
             course.setDurationMonths(durationMonths);
             course.setIsActive(StatusType.ACTIVE);
             entityManager.persist(course);
@@ -124,6 +149,7 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
                     START.minusMonths(2), director.getId());
             AcademicOfferingCycle edition = CourseEditionFixtures.newEdition(course, term, AcademicOfferingCycleStatus.APPROVED, director);
             edition.setCoursePeriod(new CourseEditionPeriod(START, null, null, null));
+            edition.setCapacity(capacity);
             entityManager.persist(edition);
             return new LateCourse(course.getId(), edition.getId());
         });
@@ -183,5 +209,96 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("select cancelled_at is not null from course_enrollment_application where id = ?", Boolean.class,
                 application.getId())).isTrue();
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
+    }
+
+    private CourseEnrollment enrollByStaff(Student student, LateCourse course) {
+        return applicationService.enrollByStaff(student.getId(),
+                new CreateCourseEnrollmentRequest(course.courseId(), null, course.editionId()));
+    }
+
+    private CourseEnrollment reload(CourseEnrollment enrollment) {
+        return courseEnrollmentRepository.findById(enrollment.getId()).orElseThrow();
+    }
+
+    private List<Long> heldInvoicesOf(CourseEnrollment enrollment) {
+        return jdbc.queryForList("select i.invoice_id from course_enrollment_application_invoice i join course_enrollment_application a on a.id = i.application_id where a.course_enrollment_id = ? order by i.invoice_id",
+                Long.class, enrollment.getId());
+    }
+
+    private void payWaitlistChargeByTransfer(Student student, CourseEnrollment waiting) {
+        Long invoiceId = jdbc.queryForObject("select invoice_id from course_enrollment_application where course_enrollment_id = ?", Long.class, waiting.getId());
+        CourseTransferReceiptForm form = transferReceiptOf(15000);
+        Long receiptId = receiptSubmissionPort.submitReceiptCoveringCourseAdmission(signedInAs(student), invoiceId, form.file(), List.of(),
+                form.declaredAmount(), form.transferDate(), form.operationNumber(), form.originAccount(), form.holderName(), form.bankName(),
+                newIdempotencyKey());
+        approvePaymentReceiptUseCase.approve(receiptId, persistAdministrative().getId(), PaymentVerification.none());
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(columnOf(List.of(invoiceId), "payment_status")).containsOnly("PAID"));
+    }
+
+    private void payInCash(Student student, Person admin, Long invoiceId) {
+        Money amount = invoiceRepository.findById(invoiceId).orElseThrow().getAmounts().outstandingAmount().value();
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(admin.getId().toString(), null, "ROLE_ADMINISTRATIVO"));
+        try {
+            String fingerprint = previewCashPaymentUseCase.previewCashPayment(student.getId(), amount).fingerprint();
+            registerCashPaymentUseCase.registerCashPayment(student.getId(),
+                    new RegisterCashPaymentRequest(amount, null, null, null, fingerprint), "cash-late-" + System.nanoTime());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void staffEnrollmentInAStartedCourseHoldsTheSeatUntilTheElapsedMonthsArePaidAndWithdrawalStopsTheRest() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        LateCourse course = persistStartedCourse(6, 1);
+        Person admin = persistAdministrative();
+
+        CourseEnrollment held = enrollByStaff(student, course);
+        CourseEnrollment second = enrollByStaff(persistStudent(), course);
+        List<Long> invoiceIds = heldInvoicesOf(held);
+
+        assertThat(held.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
+        assertThat(held.getSeatHeldUntil()).isEqualTo(LocalDateTime.now(MutableClock.INSTANCE).plusHours(72));
+        assertThat(second.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
+        assertThat(second.getSeatHeldUntil()).isNull();
+        assertThat(invoiceIds).hasSize(3);
+
+        payInCash(student, admin, invoiceIds.getFirst());
+        payInCash(student, admin, invoiceIds.get(1));
+        payInCash(student, admin, invoiceIds.getLast());
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.ENROLLED));
+        assertThat(reload(held).getSeatHeldUntil()).isNull();
+
+        courseEnrollmentService.withdraw(held.getId(), EnrollmentWithdrawal.forNonpaymentEffectiveOn(LATE_ENTRY_DAY));
+        LocalDate nextMonth = LocalDate.of(2031, 2, 10);
+        MutableClock.INSTANCE.setDate(nextMonth);
+
+        assertThat(rowProcessor.reportCourseEnrollmentIssuance(held.getId(), YearMonth.from(nextMonth), nextMonth).issuedInvoiceIds()).isEmpty();
+    }
+
+    @Test
+    void anUnpaidSeatIsReleasedAfterSeventyTwoHoursAndTheNextWaitlistedStudentGetsAHeldSeat() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        LateCourse course = persistStartedCourse(6, 1);
+        CourseEnrollment held = enrollByStaff(persistStudent(), course);
+        Student waitingStudent = persistStudent();
+        CourseEnrollment waiting = enrollByStaff(waitingStudent, course);
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        payWaitlistChargeByTransfer(waitingStudent, waiting);
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(2));
+        assertThat(seatHolds.findExpiredSeatHoldIds()).doesNotContain(held.getId());
+        assertThat(reload(waiting).getSeatHeldUntil()).isNull();
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
+        assertThat(columnOf(invoiceIds, "payment_status")).containsOnly("CANCELLED");
+        assertThat(reload(waiting).getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
+        assertThat(reload(waiting).getSeatHeldUntil()).isNotNull();
+        assertThat(heldInvoicesOf(reload(waiting))).hasSize(3);
     }
 }

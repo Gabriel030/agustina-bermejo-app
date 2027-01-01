@@ -11,6 +11,9 @@ public interface CourseAdmissionInvoicePort {
     List<CourseAdmissionInvoiceView> issueCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart,
                                                                   Integer durationMonths);
 
+    List<CourseAdmissionInvoiceView> issueOrReuseCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart,
+                                                                         Integer durationMonths);
+
     boolean areCourseAdmissionInvoicesSettled(Collection<Long> invoiceIds);
 
     void assignInvoiceToCourseEnrollment(Long invoiceId, Long courseEnrollmentId);

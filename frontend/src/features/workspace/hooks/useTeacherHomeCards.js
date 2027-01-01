@@ -78,9 +78,17 @@ function todayAttendanceCard(sections) {
   });
 }
 
-export function useTeacherHomeCards() {
+export function useUnsentConfigsCards() {
   const configs = useMisComisiones();
+  return [unsentCard(configs)];
+}
+
+export function useUnpublishedGradesCards() {
   const progress = useTeachingSectionProgress();
+  return [unpublishedGradesCard(progress)];
+}
+
+export function useTodayAttendanceCards() {
   const sections = useComisionesDictadas();
-  return [unsentCard(configs), unpublishedGradesCard(progress), todayAttendanceCard(sections)];
+  return [todayAttendanceCard(sections)];
 }

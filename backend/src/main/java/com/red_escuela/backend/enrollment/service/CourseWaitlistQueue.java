@@ -36,10 +36,14 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     private final CourseEnrollmentApplicationRepository applicationRepository;
     private final AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder;
 
+    private final CourseSeatHolds seatHolds;
+
     public CourseWaitlistQueue(CourseEnrollmentRepository repository, CourseCatalogFinder courseCatalogFinder,
                                CourseSubjectSectionEnrollmentRepository sectionEnrollmentRepository,
                                CourseEnrollmentApplicationRepository applicationRepository,
-                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder) {
+                               AdmissionInvoiceReceiptFinder admissionInvoiceReceiptFinder,
+                               CourseSeatHolds seatHolds) {
+        this.seatHolds = seatHolds;
         this.sectionEnrollmentRepository = sectionEnrollmentRepository;
         this.applicationRepository = applicationRepository;
         this.admissionInvoiceReceiptFinder = admissionInvoiceReceiptFinder;
@@ -108,10 +112,14 @@ public class CourseWaitlistQueue implements WaitlistQueue {
     }
 
     @Override
-    public void promote(Long enrollmentId) {
+    public boolean promote(Long enrollmentId) {
         CourseEnrollment next = repository.findById(enrollmentId).orElseThrow();
+        if (seatHolds.holdSeatUntilElapsedMonthsArePaid(next, null)) {
+            return false;
+        }
         next.setStatus(EnrollmentStatus.ENROLLED);
         repository.save(next);
+        return true;
     }
 
     @Override

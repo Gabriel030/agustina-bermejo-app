@@ -44,6 +44,15 @@ public class BillingCourseAdmissionInvoiceAdapter implements CourseAdmissionInvo
     }
 
     @Override
+    public List<CourseAdmissionInvoiceView> issueOrReuseCourseAdmissionInvoices(Long studentId, Long courseId, Long academicOfferingCycleId, LocalDate courseStart,
+                                                                                Integer durationMonths) {
+        if (billingMode.currentMode() != BillingMode.FULL) {
+            return List.of();
+        }
+        return issuer.issueOrReuseCourseAdmissionInvoices(studentId, courseId, academicOfferingCycleId, courseStart, durationMonths);
+    }
+
+    @Override
     public boolean areCourseAdmissionInvoicesSettled(Collection<Long> invoiceIds) {
         return issuer.areCourseAdmissionInvoicesSettled(invoiceIds);
     }

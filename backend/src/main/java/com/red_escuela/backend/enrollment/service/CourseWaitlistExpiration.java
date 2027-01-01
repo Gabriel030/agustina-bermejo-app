@@ -41,6 +41,9 @@ public class CourseWaitlistExpiration {
         courseEnrollmentRepository.findWaitlistedEditionIds(courseId, EnrollmentStatus.WAITLISTED)
                 .forEach(courseCatalogFinder::lockEdition);
         for (CourseEnrollment enrollment : courseEnrollmentRepository.findByCourseIdAndStatus(courseId, EnrollmentStatus.WAITLISTED)) {
+            if (enrollment.isSeatHeld()) {
+                continue;
+            }
             enrollment.setStatus(EnrollmentStatus.WAITLIST_EXPIRED);
             courseEnrollmentRepository.save(enrollment);
             courseEnrollmentService.cancelModuleEnrollments(enrollment);
