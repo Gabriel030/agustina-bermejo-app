@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -146,6 +146,12 @@ describe('PricesPage', () => {
 })
 
 describe('NewPriceVersionPage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-08T12:00:00Z'));
+  });
+  afterEach(() => vi.useRealTimers());
+
   function renderForm() {
     server.use(permissionsOf(() => auth.roles));
     return renderWithProviders(

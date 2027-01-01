@@ -7,7 +7,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 
 public record CourseEnrollmentBilling(Long id, Long studentId, Long courseId, Currency currency, EnrollmentStatus status,
-                                      Integer durationMonths, YearMonth termStart, YearMonth termEnd, LocalDate enrollmentDate) {
+                                      Integer durationMonths, YearMonth termStart, YearMonth termEnd, LocalDate enrollmentDate,
+                                      LocalDate courseStartDate) {
 
     public boolean termContains(YearMonth period) {
         if (termStart == null || termEnd == null) {
