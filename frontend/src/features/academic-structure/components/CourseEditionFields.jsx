@@ -22,7 +22,7 @@ function Field({ label, children }) {
   );
 }
 
-export function CourseEditionFields({ values, course, onChange }) {
+export function CourseEditionFields({ values, course, onChange, lockedFields = [], minCapacity = 1 }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label="Modalidad">
@@ -34,12 +34,12 @@ export function CourseEditionFields({ values, course, onChange }) {
       </Field>
       <Field label="Cupo">
         {(id) => (
-          <Input id={id} type="number" min="1" value={editionValue(values.capacity, course.capacity)} onChange={(e) => onChange('capacity', e.target.value)} />
+          <Input id={id} type="number" min={minCapacity} value={editionValue(values.capacity, course.capacity)} onChange={(e) => onChange('capacity', e.target.value)} />
         )}
       </Field>
       {DATE_FIELDS.map(([name, label]) => (
         <Field key={name} label={label}>
-          {(id) => <DatePicker id={id} value={values[name]} onChange={(value) => onChange(name, value)} />}
+          {(id) => <DatePicker id={id} value={values[name]} disabled={lockedFields.includes(name)} onChange={(value) => onChange(name, value)} />}
         </Field>
       ))}
     </div>

@@ -55,11 +55,11 @@ public class RecurringFeeWindowService {
     }
 
     public boolean canBeBilled(CourseEnrollmentBilling enrollment, YearMonth period) {
-        return enrollment.canGenerateInvoice(period, recurringFeeInvoicesGeneratedInTerm(enrollment));
+        return enrollment.canGenerateInvoice(period, recurringFeeInvoicesGeneratedForEnrollment(enrollment));
     }
 
     public Integer remainingInvoices(CourseEnrollmentBilling enrollment) {
-        return enrollment.remainingInvoices(recurringFeeInvoicesGeneratedInTerm(enrollment));
+        return enrollment.remainingInvoices(recurringFeeInvoicesGeneratedForEnrollment(enrollment));
     }
 
     private long generatedInCycle(Long programEnrollmentId, YearCycle cycle) {
@@ -84,10 +84,9 @@ public class RecurringFeeWindowService {
         return enrollment.cohortTemplateId() != null ? templateRepository.getReferenceById(enrollment.cohortTemplateId()) : null;
     }
 
-    private long recurringFeeInvoicesGeneratedInTerm(CourseEnrollmentBilling enrollment) {
+    private long recurringFeeInvoicesGeneratedForEnrollment(CourseEnrollmentBilling enrollment) {
         return invoiceRepository.findByCourseEnrollmentIdOrderByPeriod(enrollment.id()).stream()
                 .filter(i -> i.getFeeType() == FeeType.MONTHLY_INSTALLMENT && !i.getPrimaryLine().getChargeKeyReleased())
-                .filter(i -> enrollment.termContains(i.getPeriod()))
                 .count();
     }
 }
