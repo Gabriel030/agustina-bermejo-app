@@ -4,6 +4,8 @@ import { Info, Hourglass } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card } from '@/components/Card';
 import { LoadErrorState } from '@/components/LoadErrorState';
+import { Notice } from '@/components/Notice';
+import { formatSeatHoldDeadline, isCourseSeatHeld } from '@/lib/courseSeatHold';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
@@ -92,6 +94,11 @@ export function StudentCourseDetail() {
 
   return (
     <PageContainer title={enrollment.courseName} description={buildSubtitle(enrollment)} action={<StatusPill tone={tone}>{label}</StatusPill>}>
+      {isCourseSeatHeld(enrollment) && (
+        <Notice tone="warning" title="Pendiente de pago.">
+          Tu lugar está reservado hasta el {formatSeatHoldDeadline(enrollment.paymentDueAt)}. Si vence sin pago, se libera.
+        </Notice>
+      )}
       {enrollment.status === 'ENROLLED' && <CourseWithdrawalRequestPanel key={`withdrawal-${enrollment.id}`} enrollment={enrollment} />}
       <CourseBody key={enrollment.id} enrollment={enrollment} />
     </PageContainer>

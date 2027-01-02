@@ -31,6 +31,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { buildCourseEnrollmentBody, receiptFormErrors, receiptSubmissionFailure, todayIsoDate } from '@/lib/bankTransferReceipt';
 import { formatDate } from '@/lib/billing';
 import { formatMoney, moneyValue, cn } from '@/lib/utils';
+import { CourseEntryAmounts } from './CourseEntryAmounts';
 
 // Tipos de documento requeridos para carrera (Épica 7 Fase 3, UX del wizard) —
 // los cursos no piden documentación (ver TabMisSolicitudes.jsx). El input de
@@ -641,6 +642,7 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
               Para entrar hoy pagás {listMonths(admissionPreview.data.installmentPeriods)} juntos: {formatMoney(lateEntryTotal)}.
             </Notice>
           )}
+          {billingEnabled && tipo === 'curso' && chargedMonths > 1 && !sinLugar && <CourseEntryAmounts preview={admissionPreview.data} />}
           {billingEnabled && (
             <div className="rounded-card bg-muted px-4 py-3">
               <div className="text-size-12 text-ink-faint">Monto a pagar</div>

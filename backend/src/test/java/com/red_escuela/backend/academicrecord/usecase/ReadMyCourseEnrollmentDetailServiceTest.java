@@ -38,7 +38,7 @@ class ReadMyCourseEnrollmentDetailServiceTest {
 
     @Test
     void ownedEnrollmentIsBuiltWithEachSubjectOwnAttendanceRiskAndGrades() {
-        CourseEnrollmentDetailView view = new CourseEnrollmentDetailView(4L, 3L, "Curso A", "IN_PROGRESS", null, null);
+        CourseEnrollmentDetailView view = new CourseEnrollmentDetailView(4L, 3L, "Curso A", "IN_PROGRESS", null, null, null);
         StudentCourseSectionEnrollmentResponse first = sectionEnrollment(10L, "Módulo 1");
         StudentCourseSectionEnrollmentResponse second = sectionEnrollment(11L, "Módulo 2");
         StudentAttendanceRiskResponse firstRisk = new StudentAttendanceRiskResponse(true, false, null, null);
@@ -67,7 +67,7 @@ class ReadMyCourseEnrollmentDetailServiceTest {
     @Test
     void enrollmentWithoutSectionsReturnsNoSubjects() {
         when(courseEnrollmentFinder.readOfStudent(4L, 7L))
-                .thenReturn(new CourseEnrollmentDetailView(4L, 3L, "Curso A", "ENROLLED", null, null));
+                .thenReturn(new CourseEnrollmentDetailView(4L, 3L, "Curso A", "ENROLLED", null, null, null));
         when(sectionFinder.listOfStudent(7L, 4L)).thenReturn(List.of());
 
         assertThat(service.read(7L, 4L).subjects()).isEmpty();
