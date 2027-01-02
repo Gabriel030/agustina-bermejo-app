@@ -8,10 +8,3 @@ export function offerPaths(roleBase) {
     programEdit: (id) => `/gestion-academica/carreras/${id}/editar`,
   };
 }
-
-const EDITOR_ROLES = ['director', 'administrativo'];
-
-export function canEditOffer(permissionCodes, roleBase, permissionCode) {
-  const hasPermission = permissionCodes?.has(permissionCode) ?? false;
-  return hasPermission && EDITOR_ROLES.includes(roleBase);
-}

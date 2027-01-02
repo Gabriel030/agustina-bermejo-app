@@ -1,3 +1,5 @@
+import { canDoAction } from '@/lib/actionAccess';
+
 export const REASON_MAX_LENGTH = 500;
 
 export const TEACHER_ATTENDANCE_STATUSES = [
@@ -9,15 +11,12 @@ export const TEACHER_ATTENDANCE_STATUSES = [
 
 const STATUS_BY_VALUE = Object.fromEntries(TEACHER_ATTENDANCE_STATUSES.map((status) => [status.value, status]));
 
-const RECORDER_ROLES = ['preceptor'];
-
 export function teacherAttendanceStatus(value) {
   return STATUS_BY_VALUE[value] ?? { value, label: value, tone: 'neutral' };
 }
 
 export function canRecordTeacherAttendance(permissionCodes, roleBase) {
-  const granted = permissionCodes?.has('attendance.record_teacher') ?? false;
-  return granted && RECORDER_ROLES.includes(roleBase);
+  return canDoAction('recordTeacherAttendance', roleBase, permissionCodes);
 }
 
 export function canReadTeacherAttendance(permissionCodes) {
