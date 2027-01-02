@@ -5,4 +5,4 @@ roles: [director]
 permission: identity.change_staff_role
 epic: E70
 ---
-Al cambiar los roles de una persona, el aviso compara los permisos del rol con el que ingresa antes y después. Quitar la marca «Paga por fuera» ahora depende del permiso del rol activo.
+Al cambiar roles, el aviso compara el rol de ingreso antes y después. Quitar «Paga por fuera» ahora depende del permiso del rol activo.
