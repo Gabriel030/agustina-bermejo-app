@@ -493,6 +493,7 @@ export const DOMAIN_ERROR_MESSAGES = {
   COURSE_SUSPENSION_NOT_AVAILABLE: 'Solo se suspende una comisión de curso aprobada. Si todavía no está aprobada, se puede eliminar desde la ficha del curso.',
   COURSE_SUSPENSION_BLOCKED: 'Hay cuotas por dictar con un comprobante en revisión, un pedido pendiente o un pago parcial. Resolvelas en Cobranzas o en Aprobaciones y volvé a suspender.',
   COURSE_REGISTRATION_ALREADY_CLOSED: 'La inscripción ya está cerrada. Para reabrirla, Dirección puede cambiar la fecha de cierre desde «Editar comisión».',
+  COURSE_WEB_SLUG_TAKEN: 'Otro curso ya usa esa dirección de página. Probá con otra.',
   COURSE_EDITION_ALREADY_STARTED: 'La comisión ya empezó: el inicio no se puede cambiar.',
   COURSE_EDITION_DATES_REQUIRE_DIRECTION: 'Solo Dirección puede cambiar las fechas de una comisión aprobada.',
   COURSE_EDITION_START_LOCKED_BY_INSTALLMENTS: 'Ya hay cuotas emitidas para esta comisión: el inicio no se puede cambiar.',
