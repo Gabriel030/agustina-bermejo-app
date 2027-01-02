@@ -54,7 +54,7 @@ public class LaterChargesCancellationOnWithdrawal {
 
     @Transactional
     public void cancelLaterChargesOf(WithdrawnEnrollmentFacts facts) {
-        if (facts.cause() == WithdrawalCause.GRADUATION) {
+        if (facts.cause() == WithdrawalCause.GRADUATION || facts.cause() == WithdrawalCause.COURSE_SUSPENDED) {
             return;
         }
         discountConsumption.lockEnrollmentsOfDiscountsAppliedOnInvoices(invoiceAccess.findInvoiceIdsOfEnrollment(facts.programEnrollmentId(), facts.courseEnrollmentId()));

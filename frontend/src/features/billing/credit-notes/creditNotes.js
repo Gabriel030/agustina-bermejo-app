@@ -13,6 +13,7 @@ export const STAFF_REASON_LABELS = {
   ADVANCE_ENROLLMENT_FEE_EXPIRED: 'Matrícula anticipada vencida',
   WAITLIST_EXPIRED: 'Lista de espera vencida',
   EXAM_BOARD_CANCELLED: 'Mesa de examen cancelada',
+  COURSE_SUSPENDED: 'Curso suspendido',
   COURSE_SEAT_RELEASED: 'Reserva de curso vencida',
   EARLY_PAYMENT_DISCOUNT: 'Descuento por pronto pago',
 };
@@ -26,6 +27,7 @@ export const STUDENT_REASON_LABELS = {
   ADVANCE_ENROLLMENT_FEE_EXPIRED: 'Matrícula anticipada vencida',
   WAITLIST_EXPIRED: 'Inscripción devuelta: venció la lista de espera',
   EXAM_BOARD_CANCELLED: 'Derecho de examen devuelto: se canceló la mesa',
+  COURSE_SUSPENDED: 'Saldo a favor: se suspendió el curso',
   COURSE_SEAT_RELEASED: 'Saldo a favor: venció la reserva del lugar en el curso',
   EARLY_PAYMENT_DISCOUNT: 'Descuento por pagar a tiempo',
 };

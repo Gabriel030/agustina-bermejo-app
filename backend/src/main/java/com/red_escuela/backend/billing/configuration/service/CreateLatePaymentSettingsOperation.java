@@ -88,7 +88,8 @@ public class CreateLatePaymentSettingsOperation implements BillingOperation<Crea
                 .map(version -> (LatePaymentTerms) version.values())
                 .orElseGet(LatePaymentTerms::initial);
         return new LatePaymentTerms(command.gracePeriodDays(), command.surchargeRate(),
-                command.suspensionAfterDays(), command.suspensionAfterInvoiceCount(), base.blockNewEnrollmentsWhenOverdue(), base.lateFeeDebitNoteDueDays(),
+                command.suspensionAfterDays(), command.suspensionAfterInvoiceCount(),
+                Optional.ofNullable(command.blockNewEnrollmentsWhenOverdue()).orElse(base.blockNewEnrollmentsWhenOverdue()), base.lateFeeDebitNoteDueDays(),
                 base.freezeLateFeesOnWithdrawal(),
                 Optional.ofNullable(command.lateFeeChargingEnabled()).orElse(base.lateFeeChargingEnabled()), base.pendingReceiptProtectionBusinessDays());
     }

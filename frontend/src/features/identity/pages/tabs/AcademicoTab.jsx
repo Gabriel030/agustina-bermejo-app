@@ -36,6 +36,8 @@ import {
   formatDecimal,
   parseEnrollmentKey,
 } from '@/features/identity/lib/academicRecord';
+import { formatSeatHoldDeadline, isCourseSeatHeld } from '@/lib/courseSeatHold';
+import { Notice } from '@/components/Notice';
 
 const BIG_NUMBER = 'font-heading text-size-22 font-bold text-ink';
 
@@ -338,7 +340,7 @@ function ProgramRecord({ studentId, option, programEnrollmentId, onViewGrades, a
   );
 }
 
-function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
+function CourseRecord({ option, courseEnrollmentId, permissions, flow, onViewPayments }) {
   const progress = useCourseProgress(courseEnrollmentId);
 
   if (progress.isError) return <LoadError onRetry={() => progress.refetch()} />;
@@ -352,13 +354,26 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
   }
   const data = progress.data;
   const modules = data.moduleEnrollments ?? [];
-  const canWithdrawCourse = permissions.canWithdrawCourse && isEnrollmentActionable(option.status);
+  const held = isCourseSeatHeld(option);
+  const canWithdrawCourse = permissions.canWithdrawCourse && (isEnrollmentActionable(option.status) || held);
+  const withdrawLabel = held ? 'Cancelar reserva' : 'Dar de baja del curso';
   return (
     <div className="flex flex-col gap-4">
+      {held && (
+        <Notice tone="warning" title="Pendiente de pago.">
+          El lugar está reservado hasta el {formatSeatHoldDeadline(option.paymentDueAt)}. Se confirma al registrar el pago de los
+          meses ya cursados y el mes en curso.
+          {onViewPayments && (
+            <Button variant="outline" className="mt-2 flex" onClick={onViewPayments}>
+              Ver lo que falta pagar
+            </Button>
+          )}
+        </Notice>
+      )}
       {canWithdrawCourse && (
         <div className="flex items-center justify-end">
           <EnrollmentActionsMenu
-            actions={[{ kind: 'withdraw-course', label: 'Dar de baja del curso', destructive: true, disabledReason: null }]}
+            actions={[{ kind: 'withdraw-course', label: withdrawLabel, destructive: true, disabledReason: null }]}
             label={`Acciones del curso ${option.name}`}
             onSelect={() =>
               flow.startWithdraw({ kind: 'withdraw-course', id: courseEnrollmentId, name: option.name })
@@ -416,7 +431,7 @@ function CourseRecord({ option, courseEnrollmentId, permissions, flow }) {
   );
 }
 
-export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onViewGrades, absences }) {
+export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onViewGrades, onViewPayments, absences }) {
   const { options, isLoading, isError, refetch } = useEnrollmentOptions(studentId);
   const { permissionCodes } = useMyPermissions();
   const permissions = useMemo(() => permissionsFor(permissionCodes), [permissionCodes]);
@@ -455,7 +470,14 @@ export function AcademicoTab({ studentId, enrollmentKey, onEnrollmentChange, onV
           onViewGrades={(sectionEnrollmentId) => onViewGrades(selected.key, sectionEnrollmentId)}
         />
       ) : (
-        <CourseRecord key={selected.key} option={selected} permissions={permissions} flow={flow} courseEnrollmentId={id} />
+        <CourseRecord
+          key={selected.key}
+          option={selected}
+          permissions={permissions}
+          flow={flow}
+          courseEnrollmentId={id}
+          onViewPayments={onViewPayments}
+        />
       )}
       <span className="sr-only" role="status" aria-live="polite">
         {flow.announcement}

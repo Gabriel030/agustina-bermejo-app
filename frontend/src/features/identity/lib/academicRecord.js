@@ -27,6 +27,7 @@ export function buildEnrollmentOptions(programEnrollments = [], courseEnrollment
       name: enrollment.courseName,
       status: enrollment.status,
       enrollmentDate: enrollment.enrollmentDate,
+      paymentDueAt: enrollment.paymentDueAt ?? null,
     })),
   ];
 }
