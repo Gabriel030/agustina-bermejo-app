@@ -76,6 +76,5 @@ public class ReleasedCourseSeatInvoiceCancellation implements CourseSeatHoldInvo
             systemActor.callAsSystem(() -> pipeline.runOperation(creditOperation, command));
             log.info("Saldo a favor por reserva de curso vencida: factura={}", invoiceId);
         }
-        invoices.lockInvoice(invoiceId).orElseThrow().releaseChargeKeysOfInvoiceReturnedAsCredit();
     }
 }

@@ -24,8 +24,8 @@ public record InvoiceCreditNoteApplication(
         Objects.requireNonNull(offsetAmount, "offsetAmount");
         Objects.requireNonNull(freeCreditAmount, "freeCreditAmount");
         lineCredits = List.copyOf(lineCredits);
-        if (releasesChargeKeys && kind != CreditNoteApplicationKind.CANCELLATION) {
-            throw new IllegalArgumentException("Only a cancellation releases the charge keys");
+        if (releasesChargeKeys && kind != CreditNoteApplicationKind.CANCELLATION && !offsetAmount.value().isZero()) {
+            throw new IllegalArgumentException("Only a cancellation or a full return as credit releases the charge keys");
         }
         Set<Integer> lineNumbers = new HashSet<>();
         for (InvoiceLineCredit lineCredit : lineCredits) {
