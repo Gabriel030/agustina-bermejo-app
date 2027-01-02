@@ -87,14 +87,14 @@ function HolderCell({ name, email }) {
   );
 }
 
-function SummaryLinks({ row, role }) {
+function SummaryLinks({ row }) {
   if (!row.studentId) return <p className="text-size-13 text-ink-faint">Cargando datos del alumno…</p>;
   return (
     <div className="flex flex-wrap items-center gap-4 py-1 text-size-13">
-      <Link className="font-semibold text-primary underline-offset-2 hover:underline" to={studentSectionPath(role, row.studentId, 'academico')}>
+      <Link className="font-semibold text-primary underline-offset-2 hover:underline" to={studentSectionPath(row.studentId, 'academico')}>
         Ver asistencia de {row.studentName ?? 'el alumno'}
       </Link>
-      <Link className="font-semibold text-primary underline-offset-2 hover:underline" to={studentSectionPath(role, row.studentId, 'financiero')}>
+      <Link className="font-semibold text-primary underline-offset-2 hover:underline" to={studentSectionPath(row.studentId, 'financiero')}>
         Ver pagos de {row.studentName ?? 'el alumno'}
       </Link>
     </div>
@@ -287,7 +287,7 @@ function issuedColumns({ canRevoke, onAction, onDownload, onCopyLink }) {
   ];
 }
 
-function PendingTable({ rows, query, role, canRequest, onAction, emptyState }) {
+function PendingTable({ rows, query, canRequest, onAction, emptyState }) {
   const columns = useMemo(() => pendingColumns({ onAction, canRequest }), [onAction, canRequest]);
   return (
     <DataTable
@@ -300,7 +300,7 @@ function PendingTable({ rows, query, role, canRequest, onAction, emptyState }) {
       isError={query.isError}
       onRetry={query.refetch}
       errorMessage="No pudimos cargar los pedidos"
-      renderExpanded={(tableRow) => <SummaryLinks row={tableRow.original} role={role} />}
+      renderExpanded={(tableRow) => <SummaryLinks row={tableRow.original} />}
       expandLabel="Ver resumen"
       emptyState={emptyState}
     />
@@ -345,10 +345,7 @@ const SECTION_EMPTY = {
 
 export function StaffRegularCertificates() {
   const { usuario } = useAuth();
-  const roles = usuario?.roles ?? [];
-  const isDirector = roles.includes('DIRECTOR');
   const canRequestException = useCanDoAction('requestCertificateException');
-  const role = isDirector ? 'director' : 'administrativo';
   const canRevoke = useCan('certificate.revoke');
 
   const pending = usePendingRegularRequests();
@@ -470,7 +467,7 @@ export function StaffRegularCertificates() {
           <Buscador ariaLabel="Buscar por alumno, DNI o carrera" placeholder="Buscar por alumno, DNI o carrera" value={search} onChange={setSearch} />
         )}
         {tab === 'pedidos' && (
-          <PendingTable rows={pendingRows} query={pending} role={role} canRequest={canRequestException} onAction={onAction} emptyState={emptyFor('pedidos')} />
+          <PendingTable rows={pendingRows} query={pending} canRequest={canRequestException} onAction={onAction} emptyState={emptyFor('pedidos')} />
         )}
         {tab === 'emitidas' && (
           <IssuedTable

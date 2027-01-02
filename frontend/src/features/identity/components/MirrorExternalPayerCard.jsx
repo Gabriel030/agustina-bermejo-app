@@ -23,6 +23,7 @@ import {
   useUnmarkMirrorExternalPayer,
 } from '@/features/identity/hooks/useMirrorExternalPayer';
 import { useInscripcionesACarrera } from '@/features/identity/hooks/useMatriculaAlumno';
+import { useCan } from '@/hooks/useCan';
 
 const MIN_REASON = 10;
 const ALL_SCOPE = 'ALL';
@@ -184,7 +185,8 @@ function History({ marks }) {
 
 const END_MARK_ONLY_DIRECTOR = 'Solo el ADMIN puede quitar la marca.';
 
-export function MirrorExternalPayerCard({ studentId, roleBase }) {
+export function MirrorExternalPayerCard({ studentId }) {
+  const canEndMark = useCan('billing.end_mirror_external_payer');
   const overview = useMirrorExternalPayer(studentId);
   const programsQuery = useInscripcionesACarrera(studentId);
   const [dialog, setDialog] = useState(null);
@@ -200,7 +202,7 @@ export function MirrorExternalPayerCard({ studentId, roleBase }) {
   const activeMarks = marks.filter((mark) => mark.active);
   const hasActive = activeMarks.length > 0;
   const programs = programsQuery.data ?? [];
-  const endBlocked = hasActive && roleBase !== 'director';
+  const endBlocked = hasActive && !canEndMark;
   const label = hasActive ? 'Quitar la marca «Paga por fuera»' : 'Marcar como «Paga por fuera»';
 
   return (

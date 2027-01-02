@@ -20,7 +20,7 @@ import { manageableStaffRoles } from '@/features/identity';
 import { useChangeStaffRole } from '@/features/permissions/hooks/useChangeStaffRole';
 import { useRoleChangeImpact } from '@/features/permissions/hooks/useRoleChangeImpact';
 import { MAX_REASON_LENGTH, MIN_REASON_LENGTH } from '@/features/permissions/lib/permissionGrid';
-import { ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, sameRoleSet, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
+import { ROLE_CHANGE_STEPS, TEACHING_KIND_LABELS, buildRoleChangeRows, entryRole, sameRoleSet, staffFullName, staffRolesLabel } from '@/features/permissions/lib/roleChange';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { cn } from '@/lib/utils';
@@ -76,13 +76,16 @@ function PermissionDiffList({ title, permissions, tone }) {
   );
 }
 
-function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChange, reasonTouched, onReasonBlur, serverError }) {
+function ConfirmStep({ person, toRoles, entryFrom, entryTo, grid, impactQuery, entryImpactQuery, reason, onReasonChange, reasonTouched, onReasonBlur, serverError }) {
   const labelOf = useRoleLabel();
   const impact = impactQuery.data;
+  const entryImpact = entryImpactQuery.data;
+  const queries = [impactQuery, entryImpactQuery];
+  const failedQuery = queries.find((query) => query.isError);
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
   const showReasonError = reasonTouched && reasonTooShort;
 
-  if (impactQuery.isLoading) {
+  if (queries.some((query) => query.isLoading)) {
     return (
       <div className="flex flex-col gap-2" role="status" aria-busy="true" aria-label="Calculando el impacto del cambio">
         <Skeleton className="h-16 w-full" />
@@ -90,14 +93,14 @@ function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChang
       </div>
     );
   }
-  if (impactQuery.isError) {
+  if (failedQuery) {
     return (
       <EmptyState
         icon={<AlertTriangle className="mx-auto size-6 text-warning-ink" aria-hidden="true" />}
         title="No pudimos calcular el impacto"
-        description={describeError(impactQuery.error).message}
+        description={describeError(failedQuery.error).message}
         action={
-          <Button type="button" variant="outline" className={ACTION_BUTTON} onClick={() => impactQuery.refetch()}>
+          <Button type="button" variant="outline" className={ACTION_BUTTON} onClick={() => failedQuery.refetch()}>
             Reintentar
           </Button>
         }
@@ -107,10 +110,13 @@ function ConfirmStep({ person, toRoles, grid, impactQuery, reason, onReasonChang
 
   return (
     <div className="flex flex-col gap-4">
-      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRoles, impact, grid, labelOf })} />
+      <ChangesTable rows={buildRoleChangeRows({ fromRoles: person.roles, toRoles, entryFrom, entryTo, impact: entryImpact, grid, labelOf })} />
+      {(person.roles.length > 1 || toRoles.length > 1) && (
+        <p className="text-size-12 text-ink-faint">Los permisos comparan el rol con el que ingresa por defecto. Si elige otro de sus roles, ve solo los permisos de ese rol.</p>
+      )}
       <div className="flex flex-col">
-        <PermissionDiffList tone="gain" title={`Gana ${impact.gainedPermissions.length} ${impact.gainedPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.gainedPermissions} />
-        <PermissionDiffList tone="loss" title={`Pierde ${impact.lostPermissions.length} ${impact.lostPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={impact.lostPermissions} />
+        <PermissionDiffList tone="gain" title={`Gana ${entryImpact.gainedPermissions.length} ${entryImpact.gainedPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={entryImpact.gainedPermissions} />
+        <PermissionDiffList tone="loss" title={`Pierde ${entryImpact.lostPermissions.length} ${entryImpact.lostPermissions.length === 1 ? 'permiso' : 'permisos'}`} permissions={entryImpact.lostPermissions} />
       </div>
       {impact.teachingAssignmentCount > 0 && (
         <Notice tone="danger" role="alert" title={`No se puede cambiar el rol: tiene ${impact.teachingAssignmentCount} ${impact.teachingAssignmentCount === 1 ? 'asignación docente' : 'asignaciones docentes'}.`}>
@@ -181,6 +187,14 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
   const managesAll = usuario?.roles?.includes(DIRECTOR_ROLE);
   const roleOptions = assignableRoles(rolesQuery.data).map((role) => (managesAll || manageable.includes(role.id) ? role : { ...role, lockedReason: 'Solo Dirección asigna o quita este rol.' }));
   const impactQuery = useRoleChangeImpact({ fromRoles: person.roles, toRoles, personId: person.id, enabled: step === 'confirm' });
+  const entryFrom = entryRole(person.roles, rolesQuery.data);
+  const entryTo = entryRole(toRoles, rolesQuery.data);
+  const entryImpactQuery = useRoleChangeImpact({
+    fromRoles: [entryFrom].filter(Boolean),
+    toRoles: [entryTo].filter(Boolean),
+    personId: person.id,
+    enabled: step === 'confirm',
+  });
   const hasAssignments = (impactQuery.data?.teachingAssignmentCount ?? 0) > 0;
   const reasonTooShort = reason.trim().length < MIN_REASON_LENGTH;
   const stepNumber = step === 'choose' ? 1 : 2;
@@ -212,8 +226,11 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
         <ConfirmStep
           person={person}
           toRoles={toRoles}
+          entryFrom={entryFrom}
+          entryTo={entryTo}
           grid={grid}
           impactQuery={impactQuery}
+          entryImpactQuery={entryImpactQuery}
           reason={reason}
           onReasonChange={setReason}
           reasonTouched={reasonTouched}
@@ -239,7 +256,7 @@ export function ChangeStaffRoleDialog({ person, grid, onClose }) {
         <Button type="button" variant="outline" className={ACTION_BUTTON} disabled={changeRole.isPending} onClick={() => setStep('choose')}>
           Volver
         </Button>
-        <Button type="button" variant="primary" className={ACTION_BUTTON} loading={changeRole.isPending} disabled={!impactQuery.data || hasAssignments} onClick={confirm}>
+        <Button type="button" variant="primary" className={ACTION_BUTTON} loading={changeRole.isPending} disabled={!impactQuery.data || !entryImpactQuery.data || hasAssignments} onClick={confirm}>
           Confirmar cambio
         </Button>
       </>

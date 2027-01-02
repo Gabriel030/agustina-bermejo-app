@@ -15,7 +15,6 @@ const FROZEN_BASELINE = {
   'src/features/billing/authorization/authorizationFixtures.js': 2,
   'src/features/enrollment/hooks/useCatalogHero.js': 1,
   'src/features/enrollment/hooks/useCatalogViewer.js': 1,
-  'src/features/graduation/certificates/pages/StaffRegularCertificates.jsx': 1,
   'src/features/identity/components/NotificationMatrix.jsx': 2,
   'src/features/identity/pages/LegajoPersonal.jsx': 1,
   'src/features/identity/staffRoles.js': 4,

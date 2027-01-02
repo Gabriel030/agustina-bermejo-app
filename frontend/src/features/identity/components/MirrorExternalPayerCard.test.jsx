@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { myModulesFixture } from '@/test/fixtures/myModules';
 import { errorBody } from '@/test/fixtures/errors';
@@ -62,7 +63,8 @@ describe('MirrorExternalPayerCard', () => {
 
   it('keeps the switch disabled, with the reason, when the active mark can only be ended by the director', async () => {
     mockOverview([ACTIVE(1, 4, 'Tecnicatura')]);
-    renderWithProviders(<MirrorExternalPayerCard studentId={9} roleBase="administrativo" />);
+    server.use(permissionsOf(() => ['administrativo']));
+    renderWithProviders(<MirrorExternalPayerCard studentId={9} />);
 
     const quitar = await screen.findByRole('switch', { name: 'Quitar la marca «Paga por fuera»' });
 
@@ -80,9 +82,11 @@ describe('MirrorExternalPayerCard', () => {
       return HttpResponse.json({ ...ACTIVE(1, 4, 'Tecnicatura'), active: false });
     }));
     const user = userEvent.setup();
-    renderWithProviders(<MirrorExternalPayerCard studentId={9} roleBase="director" />);
+    server.use(permissionsOf(() => ['director']));
+    renderWithProviders(<MirrorExternalPayerCard studentId={9} />);
 
-    await user.click(await screen.findByRole('switch', { name: 'Quitar la marca «Paga por fuera»' }));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Quitar la marca «Paga por fuera»' })).toBeEnabled());
+    await user.click(screen.getByRole('switch', { name: 'Quitar la marca «Paga por fuera»' }));
     expect(screen.getByLabelText('Marca a quitar')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Motivo'), 'Pasó a pagar con el instituto');
     await user.click(screen.getByRole('button', { name: 'Quitar marca' }));
