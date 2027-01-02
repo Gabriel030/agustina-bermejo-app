@@ -1,5 +1,3 @@
-const ISSUER_ROLES = ['docente', 'administrativo', 'director'];
-
 const STATES = {
   AVAILABLE: { label: 'Para emitir', tone: 'accent', selectable: true },
   ALREADY_ISSUED: { label: 'Emitida', tone: 'success', selectable: false },
@@ -23,10 +21,6 @@ const DEFAULT_OMISSION_REASON = 'no se pudo emitir su constancia.';
 
 export function displayName(name) {
   return typeof name === 'string' && name.trim() ? name : UNNAMED_STUDENT;
-}
-
-export function certificateCaps(role) {
-  return { issues: ISSUER_ROLES.includes(role) };
 }
 
 export function candidateState(candidate) {

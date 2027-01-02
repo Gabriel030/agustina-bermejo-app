@@ -29,7 +29,6 @@ import { usePriceStatus } from '@/features/academic-structure/hooks/useOfferingP
 import { useFichaDraft } from '@/features/academic-structure/hooks/useFichaDraft';
 import { categoryLabel } from '@/features/academic-structure/lib/categoryOptions';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
-import { COURSE_OPENER_ROLES } from '@/features/academic-structure/lib/courseOpening';
 import {
   COURSE_SECTIONS,
   buildChangeRows,
@@ -45,6 +44,8 @@ import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { formatDate, formatMoney } from '@/lib/billing';
 import { formatCourseDuration } from '@/lib/courseDuration';
+import { canDoAction } from '@/lib/actionAccess';
+import { isScreenGranted } from '@/routes/permissionGating';
 
 const EDIT_PERMISSIONS = [
   'academicstructure.manage_courses',
@@ -136,7 +137,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
   };
   const sendsForApproval = needsStartDate && fields.some((field) => field.key === 'price');
   const { guardDialog } = useUnsavedChangesGuard((editing && fields.length > 0) || webDirty);
-  const startsCycle = COURSE_OPENER_ROLES.includes(roleBase) && !!permissionCodes?.has('academicstructure.manage_offering_cycle');
+  const startsCycle = canDoAction('openCourse', roleBase, permissionCodes);
   const selectedCycleId = useSearchParams()[0].get('comision');
 
   async function apply() {
@@ -215,7 +216,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
             )}
             <PriceStatusNotices
               status={priceStatus}
-              approvalsPath={roleBase === 'director' ? '/aprobaciones/facturacion' : null}
+              approvalsPath={isScreenGranted(roleBase, 'aprobaciones/facturacion', permissionCodes) ? '/aprobaciones/facturacion' : null}
               retry="Cargá uno nuevo desde «Editar»."
             />
             {selectedCycleId ? (

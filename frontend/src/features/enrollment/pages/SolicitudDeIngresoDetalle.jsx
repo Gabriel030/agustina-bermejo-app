@@ -42,7 +42,7 @@ import {
 import { formatMoney } from '@/lib/billing';
 import { formatearFecha } from '@/lib/comisiones';
 import { ageLabel, MIN_REJECTION_REASON_LENGTH } from '@/lib/aprobaciones';
-import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCanDoAction } from '@/hooks/useCanDoAction';
 
 function DetailTerm({ label, children }) {
   return (
@@ -149,7 +149,8 @@ function CheckRow({ ok, title, children }) {
   );
 }
 
-function BeforeApprovingCard({ check, application, roleBase }) {
+function BeforeApprovingCard({ check, application }) {
+  const canOpenFinances = useCanDoAction('openApplicantFinances');
   if (check.isLoading) {
     return (
       <Card className="flex flex-col gap-2 p-4" aria-busy="true" aria-label="Verificando condiciones">
@@ -209,7 +210,7 @@ function BeforeApprovingCard({ check, application, roleBase }) {
               </p>
             ))}
             <p className="text-size-12-5 text-ink-faint">Tiene que regularizarla antes de que se apruebe el ingreso.</p>
-            {['administrativo', 'subdirector'].includes(roleBase) && (
+            {canOpenFinances && (
               <Button asChild variant="link" size="inline" className="min-h-11">
                 <Link to={`${studentPath}?view=financiero`}>Ir al Financiero del alumno</Link>
               </Button>
@@ -260,7 +261,6 @@ function ResolutionCard({ application }) {
 }
 
 export function SolicitudDeIngresoDetalle() {
-  const { roleBase } = useActiveRole();
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -426,7 +426,7 @@ export function SolicitudDeIngresoDetalle() {
         </div>
         <div className="min-w-0">
           {isPending ? (
-            <BeforeApprovingCard check={check} application={application} roleBase={roleBase} />
+            <BeforeApprovingCard check={check} application={application} />
           ) : (
             <ResolutionCard application={application} />
           )}
