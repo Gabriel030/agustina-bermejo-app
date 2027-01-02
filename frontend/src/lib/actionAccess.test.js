@@ -37,6 +37,13 @@ describe('action access', () => {
     expect(allowed.sort()).toEqual([...ROLES_BEFORE[action]].sort());
   });
 
+  it.each(Object.keys(ROLES_BEFORE))('keeps %s closed to the other current roles even when a person holds the permission', (action) => {
+    const { permission } = ROLE_ACTIONS[action];
+    const allowed = CURRENT_ROLES.filter((role) => canDoAction(action, role, new Set([permission])));
+
+    expect(allowed.sort()).toEqual([...ROLES_BEFORE[action]].sort());
+  });
+
   it.each(Object.keys(ROLE_ACTIONS))('lets a new role do %s only with its permission', (action) => {
     const { permission } = ROLE_ACTIONS[action];
 

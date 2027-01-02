@@ -37,7 +37,7 @@ import { EXAM_BOARD_EMPTY_TITLE, EXAM_BOARD_SEGMENTS, countExamBoardsByStatus, e
 import { useMesas, useMesa, useAnotados, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa, useCambiarCupoMesa, useReabrirMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
 import { useCreateManualRegistration } from '@/features/evaluation/hooks/useExamBoardTribunal';
 import { MANAGE_EXAM_BOARDS_PERMISSION } from '@/features/evaluation/lib/examBoardTribunal';
-import { useCanDoAction } from '@/hooks/useCanDoAction';
+import { canDoAction } from '@/lib/actionAccess';
 
 const ESTADO_MESA = {
   SCHEDULED: { label: 'Agendada', tone: 'accent' }, CLOSED: { label: 'Cerrada', tone: 'neutral' },
@@ -89,7 +89,6 @@ function AvatarTribunal({ tribunal }) {
 }
 
 function DetalleMesa({ mesaId, role, onBack }) {
-  const issuesCertificates = useCanDoAction('issueExamCertificates');
   const mesaQuery = useMesa(mesaId);
   const anotadosQuery = useAnotados(mesaId);
   const { data: mesa, isLoading: cargandoMesa } = mesaQuery;
@@ -347,7 +346,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
         <ExamBoardCorrectionsCard boardId={mesaId} closed={mesa.status === 'CLOSED'} canAuthorize={permissionCodes?.has(AUTHORIZE_GRADE_PERMISSION) ?? false} />
       )}
 
-      {issuesCertificates && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} onBack={onBack} />}
+      {canDoAction('issueExamCertificates', role, permissionCodes) && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} onBack={onBack} />}
 
       {reprogramando && (
         <ReprogramarMesaDialog open onClose={() => setReprogramando(false)} mesa={mesa} enviando={reprogramar.isPending} onConfirmar={enviarReprogramacion} />
