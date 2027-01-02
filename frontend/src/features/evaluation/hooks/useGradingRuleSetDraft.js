@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { describeError } from '@/api/describeError';
 import { toast } from '@/components/ui/toast-store';
 import { useUnsavedChangesGuard } from '@/features/evaluation/hooks/useUnsavedChangesGuard';
-import { gradingRuleSetsPathOf } from '@/features/evaluation/lib/gradingRuleSetPaths';
+import { GRADING_RULE_SETS_PATH } from '@/features/evaluation/lib/gradingRuleSetPaths';
 import { useSaveGradingRuleSetDraft, usePublishGradingRuleSet } from '@/features/evaluation/hooks/useGradingRuleSets';
 import {
   changeCountOf,
@@ -24,7 +24,7 @@ function focusField(fieldId) {
 
 export function useGradingRuleSetDraft({ detail, reloadDetail }) {
   const navigate = useNavigate();
-  const listPath = gradingRuleSetsPathOf(useLocation().pathname);
+  const listPath = GRADING_RULE_SETS_PATH;
   const saveMutation = useSaveGradingRuleSetDraft();
   const publishMutation = usePublishGradingRuleSet();
   const [baselineForm] = useState(() => formFromDetail(detail));

@@ -2,7 +2,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { StatusPill } from '@/components/StatusPill';
 import { moduleLabel, pluralize } from '@/features/permissions/lib/permissionGrid';
 
-const KIND_LABELS = { READ: 'Consulta', CHANGE: 'Cambia datos', MONEY: 'Plata' };
+const KIND_LABELS = { VIEW: 'Consulta', CHANGE: 'Cambia datos', MONEY: 'Plata' };
 
 function Row({ checked, disabled, onChange, children }) {
   return (

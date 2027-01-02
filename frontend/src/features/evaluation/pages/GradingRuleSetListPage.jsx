@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Lock } from 'lucide-react';
 import { DisabledReason } from '@/components/DisabledReason';
 import { EmptyState } from '@/components/EmptyState';
@@ -11,7 +11,7 @@ import { toast } from '@/components/ui/toast-store';
 import { DataTable } from '@/components/table/DataTable';
 import { describeError } from '@/api/describeError';
 import { buildGradingRuleSetColumns } from '@/features/evaluation/components/gradingRuleSetColumns';
-import { gradingRuleSetsPathOf } from '@/features/evaluation/lib/gradingRuleSetPaths';
+import { GRADING_RULE_SETS_PATH } from '@/features/evaluation/lib/gradingRuleSetPaths';
 import { RetireGradingRuleSetDialog } from '@/features/evaluation/components/RetireGradingRuleSetDialog';
 import { useCopyGradingRuleSet, useGradingRuleSets, useRetireGradingRuleSet } from '@/features/evaluation/hooks/useGradingRuleSets';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
@@ -33,7 +33,7 @@ function LockedListState() {
 
 export function GradingRuleSetListPage() {
   const navigate = useNavigate();
-  const listPath = gradingRuleSetsPathOf(useLocation().pathname);
+  const listPath = GRADING_RULE_SETS_PATH;
   const { permissionCodes, isLoading: permissionsLoading } = useMyPermissions();
   const canManage = permissionCodes?.has(MANAGE_GRADING_RULES_PERMISSION) ?? false;
   const listQuery = useGradingRuleSets();

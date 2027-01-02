@@ -8,7 +8,7 @@ import { GradingRuleSetListPage } from '@/features/evaluation/pages/GradingRuleS
 import { GradingRuleSetNewPage } from '@/features/evaluation/pages/GradingRuleSetNewPage';
 
 export const API = 'http://localhost:8080';
-export const BASE_PATH = '/director/reglas-de-aprobacion';
+export const BASE_PATH = '/reglas-de-aprobacion';
 export const MANAGER_PERMISSION_CODES = ['evaluation.read_evaluation_settings', 'evaluation.manage_grading_rules'];
 export const READER_PERMISSION_CODES = ['evaluation.read_evaluation_settings'];
 

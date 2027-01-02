@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
 import { Skeleton } from '@/components/Skeleton';
 import { GradingRuleSetManageDenied } from '@/features/evaluation/components/GradingRuleSetManageDenied';
-import { gradingRuleSetsPathOf } from '@/features/evaluation/lib/gradingRuleSetPaths';
+import { GRADING_RULE_SETS_PATH } from '@/features/evaluation/lib/gradingRuleSetPaths';
 import { useCreateGradingRuleSet } from '@/features/evaluation/hooks/useGradingRuleSets';
 import { MANAGE_GRADING_RULES_PERMISSION } from '@/features/evaluation/lib/gradingRulePermissions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
@@ -13,7 +13,7 @@ const TEMPLATE_COPY_NAME = 'Copia de la plantilla por defecto';
 
 export function GradingRuleSetNewPage() {
   const navigate = useNavigate();
-  const listPath = gradingRuleSetsPathOf(useLocation().pathname);
+  const listPath = GRADING_RULE_SETS_PATH;
   const { permissionCodes, isLoading: permissionsLoading } = useMyPermissions();
   const canManage = permissionCodes?.has(MANAGE_GRADING_RULES_PERMISSION) ?? false;
   const createMutation = useCreateGradingRuleSet();
