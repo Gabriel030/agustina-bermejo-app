@@ -13,6 +13,7 @@ import { CourseCycleCard } from '@/features/academic-structure/components/Course
 import { CourseEditionsTable } from '@/features/academic-structure/components/CourseEditionsTable';
 import { CoursePublicationCard } from '@/features/academic-structure/components/CoursePublicationCard';
 import { CourseSyllabusCard } from '@/features/academic-structure/components/CourseSyllabusCard';
+import { CourseWebContentCard } from '@/features/academic-structure/components/CourseWebContentCard';
 import {
   EditingStatus,
   FichaChangesBar,
@@ -95,6 +96,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
   const { permissionCodes } = useMyPermissions();
   const updateCourse = useUpdateCourse(courseId);
   const [failure, setFailure] = useState(null);
+  const [webDirty, setWebDirty] = useState(false);
 
   const canEdit = permissionCodes?.has('academicstructure.manage_courses') ?? false;
   const readOnly = !!permissionCodes && !EDIT_PERMISSIONS.some((code) => permissionCodes.has(code));
@@ -134,7 +136,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
     ) : null,
   };
   const sendsForApproval = needsStartDate && fields.some((field) => field.key === 'price');
-  const { guardDialog } = useUnsavedChangesGuard(editing && fields.length > 0);
+  const { guardDialog } = useUnsavedChangesGuard((editing && fields.length > 0) || webDirty);
   const startsCycle = canDoAction('openCourse', roleBase, permissionCodes);
   const selectedCycleId = useSearchParams()[0].get('comision');
 
@@ -229,6 +231,7 @@ function CourseSheet({ courseId, course, roleBase, back }) {
             <FichaSections sections={SECTIONS_BEFORE_SYLLABUS} {...sectionProps} />
             <CourseSyllabusCard courseId={courseId} locked={editing} />
             <FichaSections sections={SECTIONS_AFTER_SYLLABUS} {...sectionProps} />
+            {canEdit && <CourseWebContentCard courseId={courseId} course={course} locked={editing} onDirtyChange={setWebDirty} />}
             <CoursePublicationCard courseId={courseId} course={course} locked={editing} />
             <FichaChangesBar ficha={ficha} changeCount={fields.length} errors={errors} />
           </>
