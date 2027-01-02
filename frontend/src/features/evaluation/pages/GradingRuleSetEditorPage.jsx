@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { describeError } from '@/api/describeError';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { PageContainer } from '@/components/PageContainer';
@@ -8,7 +8,7 @@ import { toast } from '@/components/ui/toast-store';
 import { GradingRuleSetEditorForm } from '@/features/evaluation/components/GradingRuleSetEditorForm';
 import { GradingRuleSetManageDenied } from '@/features/evaluation/components/GradingRuleSetManageDenied';
 import { useCopyGradingRuleSet, useGradingRuleSet } from '@/features/evaluation/hooks/useGradingRuleSets';
-import { gradingRuleSetsPathOf } from '@/features/evaluation/lib/gradingRuleSetPaths';
+import { GRADING_RULE_SETS_PATH } from '@/features/evaluation/lib/gradingRuleSetPaths';
 import { MANAGE_GRADING_RULES_PERMISSION } from '@/features/evaluation/lib/gradingRulePermissions';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 
@@ -28,7 +28,7 @@ function EditorSkeleton() {
 export function GradingRuleSetEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const listPath = gradingRuleSetsPathOf(useLocation().pathname);
+  const listPath = GRADING_RULE_SETS_PATH;
   const ruleSetId = Number(id);
   const { permissionCodes, isLoading: permissionsLoading } = useMyPermissions();
   const canManage = permissionCodes?.has(MANAGE_GRADING_RULES_PERMISSION) ?? false;
