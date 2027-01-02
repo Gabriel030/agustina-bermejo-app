@@ -380,6 +380,20 @@ describe('InscripcionWizard validation with zod', () => {
     expect(screen.getByText(/Transferencia de hoy/)).toBeInTheDocument();
   });
 
+  it('names the months a late entry pays together and their total', async () => {
+    server.use(
+      http.get(`${API}/me/course-enrollment-preview`, () =>
+        HttpResponse.json({ courseId: 5, requiresPayment: true, amount: { amount: '1500.00', currency: 'ARS' }, installmentPeriods: ['2026-09', '2026-10', '2026-11'] }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWizard('curso');
+    await goToPaymentStep(user);
+
+    const notice = (await screen.findByText('El curso ya empezó.')).closest('[role="note"]');
+    expect(notice).toHaveTextContent(/Para entrar hoy pagás septiembre, octubre y noviembre juntos: \$\s?1\.500/);
+  });
+
   it('says who loads the price when the course has none', async () => {
     const user = userEvent.setup();
     const { container } = renderWizard('curso', { pricing: null });

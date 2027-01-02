@@ -14,6 +14,9 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/context/AuthContext';
 import { useLegajoAlumno } from '@/features/identity';
+import { useMyModules } from '@/hooks/useMyModules';
+import { formatSeatHoldDeadline, isCourseSeatHeld } from '@/lib/courseSeatHold';
+import { todayIsoDate } from '@/lib/bankTransferReceipt';
 import {
   useEnrollStudentInCourse,
   useEnrollStudentInProgram,
@@ -216,20 +219,39 @@ function CoursePicker({ query, courseId, editionId, onEditionChange, modulesStat
   );
 }
 
-function SuccessScreen({ student, offerLabel, waitlisted, studentId, auditName }) {
+function hasStarted(edition) {
+  return !!edition?.startDate && edition.startDate <= todayIsoDate();
+}
+
+function SuccessScreen({ student, offerLabel, waitlisted, paymentDueAt, studentId, auditName }) {
   const navigate = useNavigate();
+  const held = !!paymentDueAt;
+  const heading = held
+    ? `${student} quedó con el lugar reservado`
+    : waitlisted
+      ? `${student} quedó en lista de espera`
+      : `${student} quedó inscripto/a`;
   return (
     <Card className="flex flex-col items-center gap-3 p-6 text-center">
       <div className="text-size-26" aria-hidden="true">✓</div>
-      <h2 className="font-heading text-size-17 font-bold text-ink">
-        {waitlisted ? `${student} quedó en lista de espera` : `${student} quedó inscripto/a`}
-      </h2>
+      <h2 className="font-heading text-size-17 font-bold text-ink">{heading}</h2>
       <p className="text-size-14 text-ink-soft">{offerLabel}</p>
-      {waitlisted && <StatusPill tone="warning">En lista de espera</StatusPill>}
+      {held && <StatusPill tone="warning">Pendiente de pago</StatusPill>}
+      {held && (
+        <Notice tone="warning" title="Falta registrar el pago para confirmar la inscripción.">
+          Reserva hasta el {formatSeatHoldDeadline(paymentDueAt)}. Si vence sin pago, se libera el lugar y se avisa.
+        </Notice>
+      )}
+      {waitlisted && !held && <StatusPill tone="warning">En lista de espera</StatusPill>}
       {auditName && <p className="text-size-12 text-ink-faint">Inscripción registrada por {auditName}</p>}
       <div className="flex flex-wrap justify-center gap-2">
         <Button variant="outline" onClick={() => navigate('/alumnos/nuevo')}>Dar de alta a otro alumno</Button>
-        <Button variant="primary" onClick={() => navigate(`/alumnos/${studentId}`)}>Ir al legajo</Button>
+        {held && (
+          <Button variant="outline" onClick={() => navigate(`/alumnos/${studentId}`)}>Ir al legajo</Button>
+        )}
+        <Button variant="primary" onClick={() => navigate(`/alumnos/${studentId}${held ? '?view=financiero' : ''}`)}>
+          {held ? 'Ver lo que falta pagar' : 'Ir al legajo'}
+        </Button>
       </div>
     </Card>
   );
@@ -260,6 +282,9 @@ export function InscribirAlumno() {
   const choosesEdition = (course?.openEditions?.length ?? 0) > 1;
   const edition = choosesEdition ? course.openEditions.find((item) => item.id === editionId) : null;
   const modulesState = useStaffCourseModules(course, edition?.id);
+  const { billingEnabled } = useMyModules();
+  const targetEdition = choosesEdition ? edition : course?.openEditions?.[0];
+  const entersLate = tab === 'course' && hasStarted(targetEdition) && !targetEdition.full;
   const refreshOccupancy = useRefreshCourseOccupancy();
   const enrollInProgram = useEnrollStudentInProgram(id);
   const enrollInCourse = useEnrollStudentInCourse(id);
@@ -354,6 +379,7 @@ export function InscribirAlumno() {
         onSuccess: (response) =>
           setResult({
             offerLabel: course.name,
+            paymentDueAt: isCourseSeatHeld(response) ? response.paymentDueAt : null,
             waitlisted: response?.status === 'WAITLISTED' || response?.courseEnrollmentStatus === 'WAITLISTED',
           }),
         onError: handleFailure,
@@ -383,6 +409,7 @@ export function InscribirAlumno() {
             student={studentName}
             offerLabel={result.offerLabel}
             waitlisted={result.waitlisted}
+            paymentDueAt={result.paymentDueAt}
             studentId={id}
             auditName={auditName}
           />
@@ -419,11 +446,18 @@ export function InscribirAlumno() {
           <Card className="flex flex-col gap-4 p-5">
             <h2 className="font-heading text-size-16 font-semibold text-ink">Revisar inscripción</h2>
             <ChangesTable rows={rows} />
+            {entersLate && (
+              <Notice tone={billingEnabled ? 'warning' : 'accent'} title="El curso ya empezó.">
+                {billingEnabled
+                  ? 'Para confirmar la inscripción hay que pagar los meses ya cursados y el mes en curso. Mientras tanto el lugar queda reservado por un plazo: al reservarlo vas a ver la fecha límite.'
+                  : 'Queda inscripto sin cobro. Si la facturación se activa más adelante, no se cobra nada anterior a ese mes.'}
+              </Notice>
+            )}
             {auditName && <p className="text-size-12 text-ink-faint">Se registra a nombre de {auditName}</p>}
             <div className="flex flex-wrap justify-between gap-2">
               <Button variant="ghost" disabled={isBusy} onClick={() => setReviewing(false)}>Volver a editar</Button>
               <Button variant="primary" disabled={isBusy} onClick={confirm}>
-                {isBusy ? 'Inscribiendo…' : 'Confirmar inscripción'}
+                {isBusy ? 'Inscribiendo…' : entersLate && billingEnabled ? 'Reservar lugar' : 'Confirmar inscripción'}
               </Button>
             </div>
           </Card>
