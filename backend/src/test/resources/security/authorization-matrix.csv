@@ -184,6 +184,8 @@ POST,/courses,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/courses/{id},DENY,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/courses/price-approval,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 GET,/courses/{id}/readiness,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+GET,/courses/{courseId}/web-content,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
+PUT,/courses/{courseId}/web-content,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,"{""featured"":false,""showSeats"":false,""faqs"":[],""sections"":[]}"
 GET,/courses/{id}/price-status,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/courses/{id},DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
 PUT,/courses/{id}/image,DENY,DENY,DENY,DENY,ALLOW,ALLOW,ALLOW,DENY,,
