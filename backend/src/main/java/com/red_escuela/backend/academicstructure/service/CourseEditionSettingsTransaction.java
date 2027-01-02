@@ -73,7 +73,7 @@ public class CourseEditionSettingsTransaction {
         if (cycle.getCourse() == null) {
             throw new CourseEditionDatesNotAllowedException();
         }
-        if (cycle.getStatus() == AcademicOfferingCycleStatus.CLOSED) {
+        if (cycle.getStatus() == AcademicOfferingCycleStatus.CLOSED || cycle.isSuspended()) {
             throw new CycleNotEditableException(cycleId, cycle.getStatus());
         }
         changePeriod(cycle, request);

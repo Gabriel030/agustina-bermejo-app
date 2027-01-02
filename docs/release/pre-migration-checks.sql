@@ -172,7 +172,7 @@ declare
 begin
   for spec in
     select * from (values
-      ('academic_offering_cycle', 'status', array['APPROVED', 'CLOSED', 'DRAFT', 'PENDING_APPROVAL', 'REJECTED']),
+      ('academic_offering_cycle', 'status', array['APPROVED', 'CLOSED', 'DRAFT', 'PENDING_APPROVAL', 'REJECTED', 'SUSPENDED']),
       ('academic_offering_cycle', 'teaching_mode', array['HYBRID', 'IN_PERSON', 'ONLINE']),
       ('announcement', 'audience_key', array['ABSENCES', 'ALL', 'EXAM_FAILED', 'EXAM_MISSING', 'EXAM_PASSED', 'FAILED_COURSE', 'FINAL_FAILED', 'FINAL_PASSED', 'MUST_TAKE_FINAL', 'PASSED', 'PROMOTED', 'TP_FAILED', 'TP_MISSING', 'TP_PASSED']),
       ('announcement', 'audience_quantifier', array['ALL', 'ANY']),
@@ -1508,6 +1508,12 @@ select :current_version < 801 as run_block \gset
 select :current_version < 805 as run_block \gset
 \if :run_block
 \echo [V805] Solo amplia los CHECK de audit_log con COURSE_REGISTRATION_CLOSED y ACADEMIC_OFFERING_CYCLE: no hay filas previas que puedan hacer fallar la migracion.
+
+\endif
+
+select :current_version < 806 as run_block \gset
+\if :run_block
+\echo [V806] Solo amplia los CHECK de academic_offering_cycle.status, credit_note.reason y audit_log.action: no hay filas previas que puedan hacer fallar la migracion.
 
 \endif
 
