@@ -31,6 +31,8 @@ import { readCourseSelection, writeCourseSelection } from '@/features/enrollment
 import { CourseEditionSelect } from '@/features/enrollment/components/CourseEditionSelect';
 import { courseEditionOptions } from '@/features/enrollment/lib/courseEdition';
 import { ModuleSectionPicker, OfferRadioGroup, OptionCard } from '@/features/enrollment/components/StaffEnrollmentOptions';
+import { CourseEntryAmounts } from '../components/CourseEntryAmounts';
+import { useStudentCourseAdmissionPreview } from '../hooks/useCatalogo';
 
 const OTHER_TAB = { career: 'course', course: 'career' };
 
@@ -292,6 +294,9 @@ export function InscribirAlumno() {
   const { billingEnabled } = useMyModules();
   const targetEdition = choosesEdition ? edition : course?.openEditions?.[0];
   const entersLate = tab === 'course' && hasStarted(targetEdition) && !targetEdition.full;
+  const admissionPreview = useStudentCourseAdmissionPreview(id, course?.id, edition?.id, {
+    enabled: entersLate && billingEnabled && reviewing,
+  });
   const refreshOccupancy = useRefreshCourseOccupancy();
   const enrollInProgram = useEnrollStudentInProgram(id);
   const enrollInCourse = useEnrollStudentInCourse(id);
@@ -457,6 +462,7 @@ export function InscribirAlumno() {
                   : 'Queda inscripto sin cobro. Si la facturación se activa más adelante, no se cobra nada anterior a ese mes.'}
               </Notice>
             )}
+            {entersLate && billingEnabled && <CourseEntryAmounts preview={admissionPreview.data} />}
             {auditName && <p className="text-size-12 text-ink-faint">Se registra a nombre de {auditName}</p>}
             <div className="flex flex-wrap justify-between gap-2">
               <Button variant="ghost" disabled={isBusy} onClick={() => setReviewing(false)}>Volver a editar</Button>

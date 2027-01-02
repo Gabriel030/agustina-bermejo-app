@@ -61,7 +61,7 @@ class CourseEnrollmentFinderTest {
         when(courseEnrollmentRepository.findById(4L)).thenReturn(Optional.of(enrollment));
 
         assertThat(finder.readDetailOfStudent(4L, 7L)).isEqualTo(new CourseEnrollmentDetailView(
-                4L, 3L, "Curso A", "IN_PROGRESS", java.time.LocalDateTime.of(2026, 3, 1, 10, 0), null));
+                4L, 3L, "Curso A", "IN_PROGRESS", java.time.LocalDateTime.of(2026, 3, 1, 10, 0), null, null));
     }
 
     @Test

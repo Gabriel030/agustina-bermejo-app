@@ -850,6 +850,18 @@ export const handlers = [
       requiresPayment: false,
       amount: { amount: '0', currency: 'ARS' },
       installmentPeriods: [],
+      installments: [],
+      remainingInstallments: [],
+    }),
+  ),
+  http.get(`${API}/students/:id/course-enrollment-preview`, ({ request }) =>
+    HttpResponse.json({
+      courseId: Number(new URL(request.url).searchParams.get('courseId')),
+      requiresPayment: false,
+      amount: { amount: '0', currency: 'ARS' },
+      installmentPeriods: [],
+      installments: [],
+      remainingInstallments: [],
     }),
   ),
   http.get(`${API}/me/course-enrollment-applications`, () => HttpResponse.json([])),

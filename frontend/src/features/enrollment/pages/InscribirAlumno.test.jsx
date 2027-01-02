@@ -434,10 +434,26 @@ describe('InscribirAlumno late entry to a course', () => {
   it('reserves the seat and shows the payment deadline with a way to the account', async () => {
     const user = userEvent.setup();
     useCourseOffer(startedOffer);
+    server.use(
+      http.get(`${API}/students/:id/course-enrollment-preview`, () =>
+        HttpResponse.json({
+          courseId: 1,
+          requiresPayment: true,
+          amount: { amount: '700.00', currency: 'ARS' },
+          installmentPeriods: ['2026-09'],
+          installments: [{ period: '2026-09', amount: { amount: '700.00', currency: 'ARS' } }],
+          remainingInstallments: [{ period: '2026-10', amount: { amount: '800.00', currency: 'ARS' } }],
+        }),
+      ),
+    );
     answerEnrollment({ status: 'WAITLISTED', paymentDueAt: '2026-11-08T12:00:00' });
     await reviewStartedCourse(user);
 
     expect(await screen.findByText('El curso ya empezó.')).toBeInTheDocument();
+    const toEnter = await screen.findByRole('list', { name: 'Para entrar' });
+    expect(toEnter).toHaveTextContent(/\$\s?700/);
+    expect(screen.getByRole('list', { name: 'Después, cuota por mes' })).toHaveTextContent(/\$\s?800/);
+    expect(screen.getByText('Total para entrar').parentElement).toHaveTextContent(/\$\s?700/);
     await user.click(screen.getByRole('button', { name: 'Reservar lugar' }));
 
     expect(await screen.findByText('Valentina Paz quedó con el lugar reservado')).toBeInTheDocument();
