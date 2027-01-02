@@ -11,12 +11,13 @@ import java.util.Optional;
 public record MyCourseEnrollmentResponse(
         Long id, Long studentId, Long courseId, String courseName, String status,
         LocalDateTime enrollmentDate, @Schema(nullable = true) LocalDateTime completionDate, @Schema(nullable = true) Percentage progressPercent,
-        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long academicOfferingCycleId) {
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long academicOfferingCycleId,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime paymentDueAt) {
 
     public static MyCourseEnrollmentResponse from(CourseEnrollment courseEnrollment, Optional<Percentage> progress) {
         CourseEnrollmentResponse base = CourseEnrollmentResponse.from(courseEnrollment);
         return new MyCourseEnrollmentResponse(
                 base.id(), base.studentId(), base.courseId(), base.courseName(), base.status(),
-                base.enrollmentDate(), base.completionDate(), progress.orElse(null), base.academicOfferingCycleId());
+                base.enrollmentDate(), base.completionDate(), progress.orElse(null), base.academicOfferingCycleId(), base.paymentDueAt());
     }
 }

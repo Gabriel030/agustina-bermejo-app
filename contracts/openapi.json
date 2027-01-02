@@ -6990,6 +6990,18 @@
         } ],
         "format" : "int64"
       },
+      "CourseAdmissionInstallmentResponse" : {
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "period" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "period" ],
+        "type" : "object"
+      },
       "CourseAdmissionPreviewResponse" : {
         "properties" : {
           "amount" : {
@@ -7005,11 +7017,23 @@
             },
             "type" : "array"
           },
+          "installments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CourseAdmissionInstallmentResponse"
+            },
+            "type" : "array"
+          },
+          "remainingInstallments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CourseAdmissionInstallmentResponse"
+            },
+            "type" : "array"
+          },
           "requiresPayment" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "amount", "courseId", "installmentPeriods", "requiresPayment" ],
+        "required" : [ "amount", "courseId", "installmentPeriods", "installments", "remainingInstallments", "requiresPayment" ],
         "type" : "object"
       },
       "CourseEditionPriceChangeRequest" : {
@@ -18768,6 +18792,10 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "paymentDueAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "status" : {
             "type" : "string"
           },
@@ -18829,6 +18857,10 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "paymentDueAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "progressPercent" : {
             "oneOf" : [ {
@@ -189685,6 +189717,169 @@
           }
         },
         "tags" : [ "student-controller" ]
+      }
+    },
+    "/students/{id}/course-enrollment-preview" : {
+      "get" : {
+        "operationId" : "StudentCourseAdmissionPreview_previewStudentCourseEnrollment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "courseId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "academicOfferingCycleId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CourseAdmissionPreviewResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "COURSE_EDITION_NOT_AVAILABLE"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "COURSE_NOT_FOUND"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "COURSE_ADMISSION_CHARGE_REJECTED, COURSE_ADMISSION_ALREADY_CHARGED"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "student-course-admission-preview-controller" ]
       }
     },
     "/students/{id}/course-enrollments" : {

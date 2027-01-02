@@ -223,6 +223,14 @@ describe('StudentCourseDetail', () => {
     expect(screen.queryByText('Clases')).not.toBeInTheDocument();
   });
 
+  it('shows until when a held seat can be paid', async () => {
+    respondWith(courseEnrollment({ status: 'WAITLISTED', paymentDueAt: '2026-11-08T12:00:00' }));
+
+    renderDetail();
+
+    expect(await screen.findByText(/reservado hasta el 08\/11\/2026 a las 12:00/)).toBeInTheDocument();
+  });
+
   it('shows the final grade and the completion date of an approved course', async () => {
     respondWith(
       courseEnrollment({

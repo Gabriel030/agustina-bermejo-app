@@ -1,5 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.academicrecord.usecase.ReadMyCourseEnrollmentDetailUseCase;
+import com.red_escuela.backend.enrollment.dto.MyCourseEnrollmentResponse;
+import com.red_escuela.backend.enrollment.usecase.courseenrollment.ListMyCourseEnrollmentsUseCase;
 import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
 import com.red_escuela.backend.billing.entity.PaymentPlanOption;
 import com.red_escuela.backend.billing.entity.PaymentPlanSelection;
@@ -86,6 +89,13 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
     @Autowired private RegisterCashPaymentUseCase registerCashPaymentUseCase;
     @Autowired private MonthlyInstallmentRowProcessor rowProcessor;
     @Autowired private CourseAdmissionReceiptSubmissionPort receiptSubmissionPort;
+
+    @Autowired private ListMyCourseEnrollmentsUseCase listMyCourseEnrollments;
+    @Autowired private ReadMyCourseEnrollmentDetailUseCase readMyCourseEnrollmentDetail;
+
+    private static List<CourseAdmissionPreviewResponse.Installment> monthlyInstallments(List<YearMonth> months) {
+        return months.stream().map(month -> new CourseAdmissionPreviewResponse.Installment(month.toString(), ars(BigDecimal.valueOf(15000)))).toList();
+    }
 
     private record LateCourse(Long courseId, Long editionId) {
     }
@@ -185,6 +195,9 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
 
         assertThat(preview.amount()).isEqualTo(ars(BigDecimal.valueOf(45000)));
         assertThat(preview.installmentPeriods()).containsExactlyElementsOf(CHARGED_MONTHS.stream().map(YearMonth::toString).toList());
+        assertThat(preview.installments()).containsExactlyElementsOf(monthlyInstallments(CHARGED_MONTHS));
+        assertThat(preview.remainingInstallments()).containsExactlyElementsOf(
+                monthlyInstallments(List.of(YearMonth.of(2031, 2), YearMonth.of(2031, 3), YearMonth.of(2031, 4))));
         assertThat(invoiceIds).hasSize(3);
         assertThat(courseEnrollmentRepository.findByStudentId(student.getId())).isEmpty();
 
@@ -263,6 +276,10 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
 
         assertThat(held.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(held.getSeatHeldUntil()).isEqualTo(LocalDateTime.now(MutableClock.INSTANCE).plusHours(72));
+        List<MyCourseEnrollmentResponse> mine = transactionTemplate.execute(status -> listMyCourseEnrollments.list(student.getId()));
+        assertThat(mine).extracting(MyCourseEnrollmentResponse::paymentDueAt)
+                .containsExactly(held.getSeatHeldUntil());
+        assertThat(readMyCourseEnrollmentDetail.read(student.getId(), held.getId()).paymentDueAt()).isEqualTo(held.getSeatHeldUntil());
         assertThat(second.getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(second.getSeatHeldUntil()).isNull();
         assertThat(invoiceIds).hasSize(3);
