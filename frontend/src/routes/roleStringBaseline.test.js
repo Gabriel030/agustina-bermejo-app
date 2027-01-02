@@ -11,13 +11,11 @@ const PROJECT_ROOT = join(import.meta.dirname, '../..');
 const THIS_FILE = 'src/routes/roleStringBaseline.test.js';
 
 const FROZEN_BASELINE = {
-  'src/features/academic-structure/hooks/useCanChangeGradeCircuit.js': 2,
   'src/features/academic-structure/pages/AdministrativoSubjectWizard.jsx': 1,
   'src/features/billing/authorization/authorizationFixtures.js': 2,
   'src/features/enrollment/hooks/useCatalogHero.js': 1,
   'src/features/enrollment/hooks/useCatalogViewer.js': 1,
-  'src/features/graduation/certificate-exceptions/pages/CertificateExceptionDetail.jsx': 1,
-  'src/features/graduation/certificates/pages/StaffRegularCertificates.jsx': 2,
+  'src/features/graduation/certificates/pages/StaffRegularCertificates.jsx': 1,
   'src/features/identity/components/NotificationMatrix.jsx': 2,
   'src/features/identity/pages/LegajoPersonal.jsx': 1,
   'src/features/identity/staffRoles.js': 4,

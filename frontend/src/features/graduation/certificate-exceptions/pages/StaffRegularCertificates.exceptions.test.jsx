@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
+import { permissionsOf } from '@/test/mocks/rolePermissions';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { errorBody } from '@/test/fixtures/errors';
 import { certificateException, regularCertificateRequest, regularCertificateRequestList } from '@/test/fixtures/constancias';
@@ -40,6 +41,8 @@ function rowOf(name) {
 }
 
 describe('StaffRegularCertificates exceptions', () => {
+  beforeEach(() => server.use(permissionsOf(() => auth.roles)));
+
   it('showsEachExceptionStateOnTheDebtRows', async () => {
     mockRequests([
       regularCertificateRequest({ id: 1, studentName: 'Alumna Sin', enrollmentId: 1 }),

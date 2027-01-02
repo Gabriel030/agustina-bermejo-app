@@ -6,6 +6,7 @@ import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
 import { renderWithProviders } from '@/test/renderWithProviders';
+import { seededPermissionsHandler } from '@/test/mocks/seededPermissionsHandler';
 import { CourseSheetPage } from './CourseSheetPage';
 
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ usuario: { roles: ['DIRECTOR'] } }) }));
@@ -16,6 +17,7 @@ const API = 'http://localhost:8080';
 
 function mockCourseOffer(sectionExtra = {}) {
   server.use(
+    seededPermissionsHandler('DIRECTOR'),
     http.get(`${API}/courses/10`, () => HttpResponse.json({ id: 10, name: 'Primeros auxilios', durationMonths: 4 })),
     http.get(`${API}/academic-offering-cycles`, () =>
       HttpResponse.json([

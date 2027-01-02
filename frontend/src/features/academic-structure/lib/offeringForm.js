@@ -86,6 +86,7 @@ export function invalidFieldsSummary(errors) {
 }
 
 const SAVE_ERRORS = {
+  COURSE_WEB_SLUG_TAKEN: { message: 'Otro curso ya usa esa dirección de página. Probá con otra.' },
   INVALID_REGISTRATION_WINDOW: { field: 'registrationEnd', message: 'El cierre de inscripción no puede ser anterior a la apertura.' },
   TERM_NOT_FOUND: { field: 'termId', message: 'El período académico elegido ya no existe: elegí otro.' },
   OFFERING_LIST_PRICE_NOT_POSITIVE: { message: 'El precio de la cuota y de la matrícula es obligatorio y debe ser mayor que cero. Para ofrecerlo gratis, usá un descuento.' },

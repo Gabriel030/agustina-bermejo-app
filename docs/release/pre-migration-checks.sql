@@ -1498,6 +1498,7 @@ where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
                     and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
                     and version.effective_from <= current_date)
 order by enrollment.id;
+\endif
 
 select :current_version < 801 as run_block \gset
 \if :run_block
@@ -1514,6 +1515,12 @@ select :current_version < 805 as run_block \gset
 select :current_version < 806 as run_block \gset
 \if :run_block
 \echo [V806] Solo amplia los CHECK de academic_offering_cycle.status, credit_note.reason y audit_log.action: no hay filas previas que puedan hacer fallar la migracion.
+
+\endif
+
+select :current_version < 807 as run_block \gset
+\if :run_block
+\echo [V807] Crea tablas nuevas vacias para el contenido web de los cursos: no hay filas previas que puedan hacer fallar la migracion.
 
 \endif
 

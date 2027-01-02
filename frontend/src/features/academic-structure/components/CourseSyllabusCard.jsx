@@ -12,9 +12,8 @@ import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import { PanelModulo } from '@/features/academic-structure/pages/PanelModulo';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { canDoAction } from '@/lib/actionAccess';
 
-const PROGRAM_ROLES = ['director', 'administrativo', 'subdirector'];
-const RULES_ROLES = ['director', 'subdirector'];
 
 export function CourseSyllabusCard({ courseId, locked }) {
   const { roleBase } = useActiveRole();
@@ -35,8 +34,8 @@ export function CourseSyllabusCard({ courseId, locked }) {
   const unavailable = isError && !modules;
   const sorted = [...(modules ?? [])].sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
   const canAdd = permissionCodes?.has('academicstructure.manage_courses') ?? false;
-  const canOpenProgram = PROGRAM_ROLES.includes(roleBase) && (permissionCodes?.has('academicstructure.manage_subjects') ?? false);
-  const canOpenRules = RULES_ROLES.includes(roleBase) && (permissionCodes?.has('evaluation.read_evaluation_settings') ?? false);
+  const canOpenProgram = canDoAction('openSubjectProgram', roleBase, permissionCodes);
+  const canOpenRules = canDoAction('openSubjectRules', roleBase, permissionCodes);
   const lockProps = locked ? { disabled: true, 'aria-describedby': EDIT_LOCK_HINT_ID } : {};
 
   const addButton = canAdd && (

@@ -39,6 +39,7 @@ import {
   studentSectionPath,
 } from '@/features/graduation/certificates/lib/staffRegularCertificates';
 import { useStudentRecordPath } from '@/hooks/useStudentRecordPath';
+import { useCanDoAction } from '@/hooks/useCanDoAction';
 
 const DASH = '—';
 const PENDING_INFO = 'Solo aparecen alumnos que ya cumplen la asistencia. Con facturación activa se emiten solas y no pasan por acá.';
@@ -346,7 +347,7 @@ export function StaffRegularCertificates() {
   const { usuario } = useAuth();
   const roles = usuario?.roles ?? [];
   const isDirector = roles.includes('DIRECTOR');
-  const canRequestException = roles.includes('ADMINISTRATIVO');
+  const canRequestException = useCanDoAction('requestCertificateException');
   const role = isDirector ? 'director' : 'administrativo';
   const canRevoke = useCan('certificate.revoke');
 
