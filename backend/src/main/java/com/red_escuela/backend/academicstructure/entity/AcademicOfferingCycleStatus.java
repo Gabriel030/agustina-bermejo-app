@@ -5,5 +5,6 @@ public enum AcademicOfferingCycleStatus {
     PENDING_APPROVAL,
     APPROVED,
     REJECTED,
-    CLOSED
+    CLOSED,
+    SUSPENDED
 }

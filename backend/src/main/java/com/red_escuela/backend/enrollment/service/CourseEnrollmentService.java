@@ -300,7 +300,7 @@ public class CourseEnrollmentService {
         }
         boolean releasesHeldSeat = enrollment.isSeatHeld();
         boolean liberaCupoDelCurso = enrollment.getStatus() == EnrollmentStatus.ENROLLED || releasesHeldSeat;
-        boolean promotesWaitlist = withdrawal.cause() != WithdrawalCause.NONPAYMENT;
+        boolean promotesWaitlist = withdrawal.cause() != WithdrawalCause.NONPAYMENT && withdrawal.cause() != WithdrawalCause.COURSE_SUSPENDED;
         Long editionId = enrollment.getAcademicOfferingCycleId();
         boolean promotesCourseWaitlist = liberaCupoDelCurso && promotesWaitlist && editionId != null;
         if (promotesCourseWaitlist) {

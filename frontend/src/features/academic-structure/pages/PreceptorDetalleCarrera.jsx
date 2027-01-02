@@ -27,6 +27,7 @@ const CICLO_STATUS_CONFIG = {
   APPROVED: { label: 'Aprobado', tone: 'success' },
   REJECTED: { label: 'Rechazado', tone: 'danger' },
   CLOSED: { label: 'Cerrado', tone: 'neutral' },
+  SUSPENDED: { label: 'Suspendido', tone: 'danger' },
 };
 
 const SECCION_STATUS_CONFIG = {

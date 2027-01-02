@@ -1,4 +1,4 @@
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/api/client';
 
 export function useSectionInstructorAssignments(sectionIds) {
@@ -49,5 +49,26 @@ export function useCloseCourseRegistration() {
     mutationFn: ({ cycleId, reason }) =>
       apiFetch(`/academic-offering-cycles/${cycleId}/close-registration`, { method: 'POST', body: JSON.stringify({ reason }) }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['ciclos'] }),
+  });
+}
+
+export function useCourseSuspensionPreview(cycleId, enabled) {
+  return useQuery({
+    queryKey: ['course-suspension-preview', cycleId],
+    queryFn: () => apiFetch(`/academic-offering-cycles/${cycleId}/suspension-preview`),
+    enabled,
+    gcTime: 0,
+  });
+}
+
+export function useSuspendCourse() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ cycleId, reason }) =>
+      apiFetch(`/academic-offering-cycles/${cycleId}/suspend`, { method: 'POST', body: JSON.stringify({ reason }) }),
+    onSettled: () => Promise.all(
+      ['ciclos', 'ciclo', 'ciclo-secciones', 'ciclo-ocupacion', 'course-suspension-preview']
+        .map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+    ),
   });
 }

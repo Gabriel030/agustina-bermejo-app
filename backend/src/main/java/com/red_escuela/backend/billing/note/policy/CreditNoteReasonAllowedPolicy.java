@@ -21,7 +21,7 @@ public final class CreditNoteReasonAllowedPolicy implements Policy<CreditNoteIss
             return PolicyVerdict.allow(ruleName());
         }
         boolean refundsPaidInvoice = reason == CreditNoteReason.WAITLIST_EXPIRED || reason == CreditNoteReason.EARLY_PAYMENT_DISCOUNT
-                || reason == CreditNoteReason.EXAM_BOARD_CANCELLED;
+                || reason == CreditNoteReason.EXAM_BOARD_CANCELLED || reason == CreditNoteReason.COURSE_SUSPENDED;
         if (refundsPaidInvoice && context.invoice().currentDestination() == CreditNoteDestination.FREE_CREDIT) {
             return PolicyVerdict.allow(ruleName());
         }
