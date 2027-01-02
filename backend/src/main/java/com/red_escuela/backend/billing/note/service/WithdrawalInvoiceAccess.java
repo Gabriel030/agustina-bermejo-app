@@ -34,6 +34,10 @@ public class WithdrawalInvoiceAccess {
         return invoiceQueries.findInvoicesOfEnrollment(programEnrollmentId, courseEnrollmentId);
     }
 
+    public List<Invoice> findInvoicesById(Collection<Long> invoiceIds) {
+        return invoiceQueries.findInvoicesById(invoiceIds);
+    }
+
     public Set<Long> findInvoiceIdsWithPendingAuthorizationRequest(Collection<Long> invoiceIds) {
         return invoiceQueries.findInvoiceIdsWithPendingAuthorizationRequest(invoiceIds);
     }

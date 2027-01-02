@@ -38,6 +38,11 @@ public class EnrollmentInvoiceQueryService {
     }
 
     @Transactional(readOnly = true)
+    public List<Invoice> findInvoicesById(Collection<Long> invoiceIds) {
+        return invoiceIds.stream().distinct().sorted().map(id -> invoiceRepository.findInvoiceWithLinesById(id).orElseThrow()).toList();
+    }
+
+    @Transactional(readOnly = true)
     public boolean wasInWithdrawalCancellationRequest(Long invoiceId) {
         return invoiceRepository.existsWithdrawalCancellationRequestOfInvoice(invoiceId);
     }

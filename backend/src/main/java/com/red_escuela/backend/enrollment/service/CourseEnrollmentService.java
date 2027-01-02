@@ -314,7 +314,7 @@ public class CourseEnrollmentService {
         courseEnrollmentRepository.save(enrollment);
         withdrawalRequestResolver.confirmPendingOf(id, withdrawal.registeredByPersonId());
         cancelModuleEnrollments(enrollment, promotesWaitlist);
-        if (releasesHeldSeat) {
+        if (releasesHeldSeat && withdrawal.cause() != WithdrawalCause.COURSE_SUSPENDED) {
             seatHolds.cancelChargesOfReleasedSeat(id);
         }
         if (promotesCourseWaitlist) {
