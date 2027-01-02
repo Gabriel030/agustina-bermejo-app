@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -111,10 +111,31 @@ function buildColumns() {
   ];
 }
 
-const CAPACITY_COLUMN_ID = 'capacity';
+const TEXT_FILTER_ID = 'name';
+const SELECT_FILTER_IDS = ['kind', 'term', 'capacity', 'expiry', 'waiting'];
+const FREE_SEAT_PARAM = 'withFreeSeat';
 
-function initialColumnFilters(searchParams) {
-  return searchParams.get('withFreeSeat') === 'true' ? [{ id: CAPACITY_COLUMN_ID, value: [FREE_SEAT_LABEL] }] : [];
+function readColumnFilters(searchParams) {
+  const text = searchParams.get(TEXT_FILTER_ID);
+  const filters = text ? [{ id: TEXT_FILTER_ID, value: text }] : [];
+  SELECT_FILTER_IDS.filter((id) => searchParams.has(id)).forEach((id) => {
+    filters.push({ id, value: searchParams.getAll(id).filter(Boolean) });
+  });
+  if (!searchParams.has('capacity') && searchParams.get(FREE_SEAT_PARAM) === 'true') {
+    filters.push({ id: 'capacity', value: [FREE_SEAT_LABEL] });
+  }
+  return filters;
+}
+
+function withColumnFilters(searchParams, columnFilters) {
+  const params = new URLSearchParams(searchParams);
+  [TEXT_FILTER_ID, ...SELECT_FILTER_IDS, FREE_SEAT_PARAM].forEach((key) => params.delete(key));
+  columnFilters.forEach(({ id, value }) => {
+    const values = Array.isArray(value) ? value : [value];
+    if (values.length === 0) params.append(id, '');
+    values.forEach((item) => params.append(id, item));
+  });
+  return params;
 }
 
 export function ListasDeEspera() {
@@ -122,8 +143,8 @@ export function ListasDeEspera() {
   const [searchParams, setSearchParams] = useSearchParams();
   const programId = searchParams.get('programId');
   const programQueues = useProgramWaitlistSummary(programId);
-  const [columnFilters, setColumnFilters] = useState(() => initialColumnFilters(searchParams));
-  const [query, setQuery] = useState('');
+  const columnFilters = useMemo(() => readColumnFilters(searchParams), [searchParams]);
+  const query = searchParams.get('q') ?? '';
   const needle = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
   const waitlists = useWaitlists({ q: needle, page: 0, size: WAITLIST_FULL_LIST_SIZE });
   const columns = useMemo(() => buildColumns(), []);
@@ -133,9 +154,40 @@ export function ListasDeEspera() {
     : allRows;
   const activeFilters = countActiveFilters(columnFilters) + (needle ? 1 : 0);
 
+  function updateParams(change) {
+    setSearchParams(change, { replace: true });
+  }
+
+  function setQuery(text) {
+    updateParams((current) => {
+      const params = new URLSearchParams(current);
+      if (text) params.set('q', text);
+      else params.delete('q');
+      return params;
+    });
+  }
+
+  function setColumnFilters(updater) {
+    updateParams((current) => {
+      const next = typeof updater === 'function' ? updater(readColumnFilters(current)) : updater;
+      return withColumnFilters(current, next);
+    });
+  }
+
   function clearFilters() {
-    setColumnFilters([]);
-    setQuery('');
+    updateParams((current) => {
+      const params = withColumnFilters(current, []);
+      params.delete('q');
+      return params;
+    });
+  }
+
+  function showAllPrograms() {
+    updateParams((current) => {
+      const params = new URLSearchParams(current);
+      params.delete('programId');
+      return params;
+    });
   }
 
   return (
@@ -155,7 +207,7 @@ export function ListasDeEspera() {
         {programId && (
           <p className="text-size-13 text-ink-faint">
             Mostrás solo las comisiones con gente de una carrera esperando.{' '}
-            <Button type="button" variant="link" className="min-h-11" onClick={() => setSearchParams({}, { replace: true })}>
+            <Button type="button" variant="link" className="min-h-11" onClick={showAllPrograms}>
               Ver todas
             </Button>
           </p>
