@@ -1,11 +1,10 @@
-package com.red_escuela.backend.enrollment.usecase.courseenrollment;
+package com.red_escuela.backend.enrollment.service;
 
 import com.red_escuela.backend.academicstructure.api.CourseCatalogFinder;
 import com.red_escuela.backend.academicstructure.api.CourseEditionDatesView;
 import com.red_escuela.backend.academicstructure.entity.Course;
 import com.red_escuela.backend.enrollment.dto.MyCourseEnrollmentResponse;
 import com.red_escuela.backend.enrollment.entity.CourseEnrollment;
-import com.red_escuela.backend.enrollment.service.CourseEnrollmentService;
 import com.red_escuela.backend.identity.entity.Student;
 import org.junit.jupiter.api.Test;
 
@@ -17,12 +16,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class ListMyCourseEnrollmentsServiceTest {
+class MyCourseEnrollmentListingServiceTest {
 
     private final CourseEnrollmentService courseEnrollmentService = mock(CourseEnrollmentService.class);
     private final CourseCatalogFinder courseCatalogFinder = mock(CourseCatalogFinder.class);
-    private final ListMyCourseEnrollmentsService service =
-            new ListMyCourseEnrollmentsService(courseEnrollmentService, courseCatalogFinder);
+    private final MyCourseEnrollmentListingService service =
+            new MyCourseEnrollmentListingService(courseEnrollmentService, courseCatalogFinder);
 
     private CourseEnrollment enrollmentInEdition(Long editionId) {
         CourseEnrollment enrollment = mock(CourseEnrollment.class);
@@ -46,7 +45,7 @@ class ListMyCourseEnrollmentsServiceTest {
                 new CourseEditionDatesView(LocalDate.of(2027, 4, 5), LocalDate.of(2027, 7, 15))));
         when(courseCatalogFinder.findEffectiveEditionDates(null)).thenReturn(Optional.empty());
 
-        List<MyCourseEnrollmentResponse> responses = service.list(1L);
+        List<MyCourseEnrollmentResponse> responses = service.listCourseEnrollmentsWithEditionDates(1L);
 
         assertThat(responses).extracting(MyCourseEnrollmentResponse::startDate)
                 .containsExactly(LocalDate.of(2027, 3, 2), LocalDate.of(2027, 4, 5), null);
