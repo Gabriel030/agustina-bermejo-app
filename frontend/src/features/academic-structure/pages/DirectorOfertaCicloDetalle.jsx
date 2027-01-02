@@ -178,6 +178,7 @@ function NotReadyNotice({ pending, sections, courseId, cycleId }) {
 const CYCLE_STATUS_LABEL = {
   DRAFT: { label: 'Borrador', tone: 'neutral' },
   CLOSED: { label: 'Cerrado', tone: 'neutral' },
+  SUSPENDED: { label: 'Suspendido', tone: 'danger' },
 };
 
 function DecidedNotice({ cycle, alreadyDecided }) {

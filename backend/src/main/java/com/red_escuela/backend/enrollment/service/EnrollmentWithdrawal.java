@@ -36,4 +36,8 @@ public record EnrollmentWithdrawal(LocalDate informedDate, Long registeredByPers
     public Optional<LocalDate> informedEffectiveDate() {
         return Optional.ofNullable(informedDate);
     }
+
+    public static EnrollmentWithdrawal causedBySuspension(LocalDate suspendedOn, Long personId, String reason) {
+        return new EnrollmentWithdrawal(suspendedOn, Objects.requireNonNull(personId, "personId"), WithdrawalCause.COURSE_SUSPENDED, reason);
+    }
 }
