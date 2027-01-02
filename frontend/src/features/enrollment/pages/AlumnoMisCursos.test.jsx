@@ -49,6 +49,20 @@ describe('AlumnoMisCursos', () => {
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
   });
 
+  it('showsTheCourseDatesOfTheEditionOnTheCard', async () => {
+    respondWith([
+      enrollment({ id: 1, startDate: '2027-03-02', endDate: '2027-06-30' }),
+      enrollment({ id: 2, courseName: 'Oratoria', startDate: '2027-04-05', endDate: null }),
+      enrollment({ id: 3, courseName: 'Fotografía', startDate: null, endDate: '2027-07-15' }),
+    ]);
+
+    renderWithProviders(<AlumnoMisCursos />);
+
+    expect(await screen.findByText('Cursada del 02/03/2027 al 30/06/2027')).toBeInTheDocument();
+    expect(screen.getByText('Cursada desde el 05/04/2027')).toBeInTheDocument();
+    expect(screen.getByText('Cursada hasta el 15/07/2027')).toBeInTheDocument();
+  });
+
   it('links each course card to its detail page', async () => {
     respondWith([enrollment({ id: 42 })]);
 
