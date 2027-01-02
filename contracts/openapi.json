@@ -32864,6 +32864,10 @@
               "type" : "null"
             } ]
           },
+          "priceEffectiveFrom" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "teachingMode" : {
             "enum" : [ "IN_PERSON", "ONLINE", "HYBRID", null ],
             "type" : [ "string", "null" ]

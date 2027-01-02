@@ -171,6 +171,79 @@ class InitialOfferingPriceApprovalIT extends AbstractIntegrationTest {
     }
 
     @Test
+    @Tag("D-214")
+    @Tag("D-095")
+    void administrativeChangeOfACurrentCoursePriceWaitsForTheDirector() throws Exception {
+        long courseId = createCourse(directorToken, null);
+        OfferingReference course = OfferingReference.ofCourse(courseId);
+
+        updateCoursePrice(administrativeToken, courseId, 200000).andExpect(status().isOk());
+
+        assertThat(requestIdsOfCourse(courseId)).hasSize(1);
+        assertThat(amountOn(course, FeeType.MONTHLY_INSTALLMENT, TODAY)).isEqualTo(180000);
+
+        decide(requestIdsOfCourse(courseId).get(0), "approve", "{}").andExpect(status().isOk());
+
+        assertThat(amountOn(course, FeeType.MONTHLY_INSTALLMENT, TODAY)).isEqualTo(200000);
+    }
+
+    @Test
+    @Tag("D-110")
+    @Tag("D-277")
+    void directorMayApproveAChangeProposedWhileTheirOwnVersionOfThatDayAwaitsTheJob() throws Exception {
+        long programId = createProgram(directorToken, null);
+        OfferingReference program = OfferingReference.ofProgram(programId);
+        long priceId = jdbc.queryForObject("select id from price where program_id = ? and fee_type = 'MONTHLY_INSTALLMENT'", Long.class, programId);
+        mockMvc.perform(post("/prices/{priceId}/versions", priceId).header("Authorization", "Bearer " + directorToken).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"amount\":{\"amount\":150000,\"currency\":\"ARS\"},\"effectiveFrom\":\"" + TODAY.plusDays(1) + "\",\"changeReason\":\"motivo\"}"))
+                .andExpect(status().isCreated());
+        MutableClock.INSTANCE.setDate(TODAY.plusDays(1));
+
+        mockMvc.perform(put("/programs/{id}", programId).header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"price\":{\"amount\":170000,\"currency\":\"ARS\"}}"))
+                .andExpect(status().isOk());
+
+        assertThat(amountOn(program, FeeType.MONTHLY_INSTALLMENT, TODAY.plusDays(1))).isEqualTo(150000);
+        decide(requestIdOfProgramFee(programId, "MONTHLY_INSTALLMENT"), "approve", "{}").andExpect(status().isOk());
+        assertThat(amountOn(program, FeeType.MONTHLY_INSTALLMENT, TODAY.plusDays(1))).isEqualTo(170000);
+    }
+
+    @Test
+    @Tag("D-214")
+    @Tag("D-281")
+    void administrativeChangeOfCurrentProgramPricesOpensOneScheduledRequestPerFee() throws Exception {
+        long programId = createProgram(directorToken, null);
+        OfferingReference program = OfferingReference.ofProgram(programId);
+
+        mockMvc.perform(put("/programs/{id}", programId).header("Authorization", "Bearer " + administrativeToken).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"price\":{\"amount\":120000,\"currency\":\"ARS\"},\"enrollmentFeeAmount\":{\"amount\":60000,\"currency\":\"ARS\"}"
+                                + startField(DECEMBER_FIRST) + "}"))
+                .andExpect(status().isOk());
+
+        assertThat(requestIdsOfProgram(programId)).hasSize(2);
+        decide(requestIdOfProgramFee(programId, "MONTHLY_INSTALLMENT"), "approve", "{}").andExpect(status().isOk());
+
+        assertThat(amountOn(program, FeeType.MONTHLY_INSTALLMENT, TODAY)).isEqualTo(100000);
+        assertThat(amountOn(program, FeeType.MONTHLY_INSTALLMENT, DECEMBER_FIRST)).isEqualTo(120000);
+        assertThat(amountOn(program, FeeType.ENROLLMENT_FEE, DECEMBER_FIRST)).isEqualTo(50000);
+    }
+
+    @Test
+    @Tag("D-214")
+    void directorAndViceDirectorChangeACurrentPriceDirectly() throws Exception {
+        String viceDirectorToken = jwtService.generateAccessToken(person("vicedirector", "SUBDIRECTOR"));
+        long courseId = createCourse(directorToken, null);
+        OfferingReference course = OfferingReference.ofCourse(courseId);
+
+        updateCoursePrice(directorToken, courseId, 200000).andExpect(status().isOk());
+        assertThat(amountOn(course, FeeType.MONTHLY_INSTALLMENT, TODAY)).isEqualTo(200000);
+
+        updateCoursePrice(viceDirectorToken, courseId, 210000).andExpect(status().isOk());
+        assertThat(amountOn(course, FeeType.MONTHLY_INSTALLMENT, TODAY)).isEqualTo(210000);
+        assertThat(requestIdsOfCourse(courseId)).isEmpty();
+    }
+
+    @Test
     @Tag("D-275")
     void offeringsAppearInTheCatalogOnlyOnceEveryFeeIsEffective() throws Exception {
         long programId = createProgram(administrativeToken, null);
@@ -256,6 +329,11 @@ class InitialOfferingPriceApprovalIT extends AbstractIntegrationTest {
         return objectMapper.readTree(response).valueStream().map(node -> node.get("id").asLong()).toList();
     }
 
+    private ResultActions updateCoursePrice(String token, long courseId, int amount) throws Exception {
+        return mockMvc.perform(put("/courses/{id}", courseId).header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"price\":{\"amount\":" + amount + ",\"currency\":\"ARS\"}}"));
+    }
+
     private long createProgram(String token, LocalDate start) throws Exception {
         String body = "{\"name\":\"Carrera inicial " + System.nanoTime() + "\",\"totalYears\":3,\"totalCreditsRequired\":100,"
                 + "\"price\":{\"amount\":100000,\"currency\":\"ARS\"},\"enrollmentFeeAmount\":{\"amount\":50000,\"currency\":\"ARS\"}" + startField(start) + "}";
@@ -297,11 +375,11 @@ class InitialOfferingPriceApprovalIT extends AbstractIntegrationTest {
 
     private long requestIdOfProgramFee(long programId, String feeType) {
         return jdbc.queryForObject("select v.authorization_request_id from price_version v join price p on p.id = v.price_id "
-                + "where p.program_id = ? and p.fee_type = ?", Long.class, programId, feeType);
+                + "where p.program_id = ? and p.fee_type = ? and v.authorization_request_id is not null", Long.class, programId, feeType);
     }
 
     private List<Long> requestIdsOfCourse(long courseId) {
-        return jdbc.queryForList("select v.authorization_request_id from price_version v join price p on p.id = v.price_id where p.course_id = ?",
+        return jdbc.queryForList("select v.authorization_request_id from price_version v join price p on p.id = v.price_id where p.course_id = ? and v.authorization_request_id is not null",
                 Long.class, courseId);
     }
 

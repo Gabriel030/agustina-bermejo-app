@@ -22,6 +22,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -138,6 +141,8 @@ class PriceChangeConcurrencyIT extends AbstractIntegrationTest {
         CountDownLatch releaseFirst = new CountDownLatch(1);
         try {
             Future<?> first = executor.submit(() -> transactionTemplate.executeWithoutResult(status -> {
+                SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(actor.getId().toString(), null,
+                        AuthorityUtils.createAuthorityList("ROLE_DIRECTOR")));
                 offeringPriceCatalog.adjustOfferingPrice(OfferingReference.ofProgram(programId), OfferingFee.MONTHLY_INSTALLMENT, Money.of(new BigDecimal("120000"), Currency.ARS), null, actor.getId());
                 firstHoldsTheRow.countDown();
                 try {

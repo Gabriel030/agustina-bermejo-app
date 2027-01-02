@@ -111,8 +111,8 @@ public class ProgramService {
             currentPlan = editPolicy.lockEditableStructureOf(currentPlan.getId());
         }
         Optional.ofNullable(request.getTotalYears()).ifPresent(program::setTotalYears);
-        adjustIfChanged(program, OfferingFee.MONTHLY_INSTALLMENT, request.getPrice(), null, actor, listPriceReader.findProgramTuition(program.getId()));
-        adjustIfChanged(program, OfferingFee.ENROLLMENT_FEE, request.getEnrollmentFeeAmount(), null, actor, listPriceReader.findProgramEnrollmentFee(program.getId()));
+        adjustIfChanged(program, OfferingFee.MONTHLY_INSTALLMENT, request.getPrice(), request.getPriceEffectiveFrom(), actor, listPriceReader.findProgramTuition(program.getId()));
+        adjustIfChanged(program, OfferingFee.ENROLLMENT_FEE, request.getEnrollmentFeeAmount(), request.getPriceEffectiveFrom(), actor, listPriceReader.findProgramEnrollmentFee(program.getId()));
         changeCreditsUsage(program, request);
         applyClearable(request.getTotalHoursRequired(), program::setTotalHoursRequired);
         if (currentPlan != null) {
