@@ -405,3 +405,65 @@ describe('InscribirAlumno', () => {
     expect(await screen.findByRole('radio', { name: /Tecnicatura/ })).toBeInTheDocument();
   });
 });
+
+describe('InscribirAlumno late entry to a course', () => {
+  const started = { id: 40, startDate: '2026-03-09', endDate: '2027-01-30', registrationStart: '2026-02-01T00:00:00', registrationEnd: '2026-12-01T00:00:00', full: false, availableSeats: 5, teachingMode: 'IN_PERSON' };
+  const startedOffer = { sections: [section(21, 'A', { academicOfferingCycleId: 40 })], occupancies: [occupancy(21, 3, 15)] };
+
+  async function reviewStartedCourse(user) {
+    server.use(http.get(`${API}/courses`, () => HttpResponse.json([{ ...COURSE, openEditions: [started] }])));
+    renderPage();
+    await user.click(await screen.findByRole('tab', { name: 'Curso' }));
+    await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
+    const review = screen.getByRole('button', { name: 'Revisar inscripción' });
+    await waitFor(() => expect(review).toBeEnabled());
+    await user.click(review);
+  }
+
+  function answerEnrollment(extra) {
+    server.use(
+      http.post(`${API}/students/9/course-enrollments`, () =>
+        HttpResponse.json(
+          { id: 2, studentId: 9, courseId: 5, courseName: COURSE.name, enrollmentDate: '2026-11-05T12:00:00', ...extra },
+          { status: 201 },
+        ),
+      ),
+    );
+  }
+
+  it('reserves the seat and shows the payment deadline with a way to the account', async () => {
+    const user = userEvent.setup();
+    useCourseOffer(startedOffer);
+    answerEnrollment({ status: 'WAITLISTED', paymentDueAt: '2026-11-08T12:00:00' });
+    await reviewStartedCourse(user);
+
+    expect(await screen.findByText('El curso ya empezó.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reservar lugar' }));
+
+    expect(await screen.findByText('Valentina Paz quedó con el lugar reservado')).toBeInTheDocument();
+    expect(screen.getByText('Pendiente de pago')).toBeInTheDocument();
+    expect(screen.getByText(/Reserva hasta el 08\/11\/2026 a las 12:00/)).toBeInTheDocument();
+    expect(screen.queryByText('En lista de espera')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver lo que falta pagar' }));
+    expect(await screen.findByText('Legajo destino')).toBeInTheDocument();
+  });
+
+  it('says nothing will be charged for earlier months when billing is off', async () => {
+    const user = userEvent.setup();
+    useCourseOffer(startedOffer);
+    server.use(
+      http.get(`${API}/me/modules`, () =>
+        HttpResponse.json({ billing: { mode: 'OFF' }, fiscalInvoicing: { enabled: false }, analytics: { enabled: false }, paymentMethods: [], billingNotifications: { enabled: false }, externalBilling: { enabled: false }, crm: { enabled: true }, chat: { enabled: true } }),
+      ),
+    );
+    answerEnrollment({ status: 'ENROLLED' });
+    await reviewStartedCourse(user);
+
+    expect(await screen.findByText(/Queda inscripto sin cobro/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reservar lugar' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirmar inscripción' }));
+
+    expect(await screen.findByText('Valentina Paz quedó inscripto/a')).toBeInTheDocument();
+    expect(screen.queryByText('Pendiente de pago')).not.toBeInTheDocument();
+  });
+});

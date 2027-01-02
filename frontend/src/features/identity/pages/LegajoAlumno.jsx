@@ -175,6 +175,7 @@ export function LegajoAlumno() {
                 enrollmentKey={enrollmentKey}
                 onEnrollmentChange={handleEnrollmentChange}
                 onViewGrades={handleViewGrades}
+                onViewPayments={billingEnabled ? () => setActiveTab('financiero') : undefined}
                 absences={absences}
               />
             </TabsContent>
