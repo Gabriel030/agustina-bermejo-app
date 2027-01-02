@@ -1498,6 +1498,7 @@ where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
                     and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
                     and version.effective_from <= current_date)
 order by enrollment.id;
+\endif
 
 select :current_version < 801 as run_block \gset
 \if :run_block
