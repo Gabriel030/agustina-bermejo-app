@@ -19,6 +19,7 @@ final class CreditNoteReasonLabels {
             case EARLY_PAYMENT_DISCOUNT -> "Descuento por pronto pago";
             case EXAM_BOARD_CANCELLED -> "Mesa de examen cancelada";
             case COURSE_SUSPENDED -> "Curso suspendido";
+            case COURSE_SEAT_RELEASED -> "Reserva de curso vencida";
         };
     }
 }

@@ -446,6 +446,9 @@ public class Invoice {
         }
         changePaymentStatus(event, newAmounts, businessDate, actor, application.kind().name());
         if (application.releasesChargeKeys()) {
+            if (!cancellation && lines.stream().anyMatch(line -> !line.calculateCreditableAmount().value().isZero())) {
+                throw new IllegalStateException("Only a fully credited invoice releases its charges: " + getId());
+            }
             lines.forEach(InvoiceLine::releaseChargeKey);
         }
         recordCreditNoteEvents(event, businessDate);
