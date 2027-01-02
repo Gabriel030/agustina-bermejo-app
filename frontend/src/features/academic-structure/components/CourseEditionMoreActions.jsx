@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast-store';
+import { SuspendCourseDialog } from '@/features/academic-structure/components/SuspendCourseDialog';
 import { useCloseCourseRegistration } from '@/features/academic-structure/hooks/useEditionEditing';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 
@@ -21,6 +22,13 @@ function closingBlockReason(cycle, canClose) {
   return null;
 }
 
+function suspensionBlockReason(cycle, canSuspend) {
+  if (cycle.status === 'SUSPENDED') return 'Ya está suspendida.';
+  if (cycle.status !== 'APPROVED') return 'La comisión tiene que estar aprobada.';
+  if (!canSuspend) return 'La suspende Dirección o Subdirección.';
+  return null;
+}
+
 export function CourseEditionMoreActions({ courseId, cycle }) {
   const navigate = useNavigate();
   const { permissionCodes } = useMyPermissions();
@@ -28,6 +36,9 @@ export function CourseEditionMoreActions({ courseId, cycle }) {
   const [step, setStep] = useState(null);
   const [reason, setReason] = useState('');
   const blockReason = closingBlockReason(cycle, !!permissionCodes?.has(CLOSE_PERMISSION));
+
+  const [suspending, setSuspending] = useState(false);
+  const suspendBlockReason = suspensionBlockReason(cycle, !!permissionCodes?.has(CLOSE_PERMISSION));
 
   function dismiss() {
     setStep(null);
@@ -68,8 +79,15 @@ export function CourseEditionMoreActions({ courseId, cycle }) {
               {blockReason && <span className="text-size-12 text-ink-faint">{blockReason}</span>}
             </span>
           </DropdownMenuItem>
+          <DropdownMenuItem disabled={!!suspendBlockReason} onSelect={() => setSuspending(true)}>
+            <span className="flex flex-col">
+              Suspender comisión
+              {suspendBlockReason && <span className="text-size-12 text-ink-faint">{suspendBlockReason}</span>}
+            </span>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <SuspendCourseDialog cycleId={cycle.id} open={suspending} onClose={() => setSuspending(false)} />
       <ConfirmActionDialog
         open={!!step}
         onOpenChange={(open) => !open && dismiss()}

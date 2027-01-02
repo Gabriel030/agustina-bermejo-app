@@ -18,6 +18,7 @@ final class CreditNoteReasonLabels {
             case WAITLIST_EXPIRED -> "Lista de espera vencida";
             case EARLY_PAYMENT_DISCOUNT -> "Descuento por pronto pago";
             case EXAM_BOARD_CANCELLED -> "Mesa de examen cancelada";
+            case COURSE_SUSPENDED -> "Curso suspendido";
         };
     }
 }
