@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { LoadErrorState } from '@/components/LoadErrorState';
@@ -19,7 +19,17 @@ export function CourseSyllabusCard({ courseId, locked }) {
   const { roleBase } = useActiveRole();
   const { permissionCodes } = useMyPermissions();
   const { data: modules, isLoading, isError, error, refetch } = useCourseSubjects(courseId);
-  const [panelOpen, setPanelOpen] = useState(false);
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [panelOpen, setPanelOpen] = useState(() => searchParams.get('agregar') === 'modulo');
+
+  function closePanel() {
+    setPanelOpen(false);
+    if (!searchParams.has('agregar')) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('agregar');
+    setSearchParams(next, { replace: true, state: location.state });
+  }
 
   const unavailable = isError && !modules;
   const sorted = [...(modules ?? [])].sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
@@ -88,7 +98,7 @@ export function CourseSyllabusCard({ courseId, locked }) {
           <span className="text-size-12 text-ink-faint">Las define Dirección</span>
         )}
       </div>
-      {canAdd && <PanelModulo open={panelOpen} onClose={() => setPanelOpen(false)} courseId={courseId} />}
+      {canAdd && <PanelModulo open={panelOpen} onClose={closePanel} courseId={courseId} />}
     </FichaCard>
   );
 }

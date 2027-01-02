@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { GraduationCap } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
 import { Skeleton } from '@/components/Skeleton';
@@ -26,6 +26,8 @@ import {
   useStaffOpenCohorts,
   useStaffPrograms,
 } from '@/features/enrollment/hooks/useStaffEnrollment';
+import { NoModulesBlocker, SectionsBlocker } from '@/features/enrollment/components/CourseEnrollmentBlockers';
+import { readCourseSelection, writeCourseSelection } from '@/features/enrollment/lib/courseSelection';
 import { CourseEditionSelect } from '@/features/enrollment/components/CourseEditionSelect';
 import { courseEditionOptions } from '@/features/enrollment/lib/courseEdition';
 import { ModuleSectionPicker, OfferRadioGroup, OptionCard } from '@/features/enrollment/components/StaffEnrollmentOptions';
@@ -203,22 +205,29 @@ function CoursePicker({ query, courseId, editionId, onEditionChange, modulesStat
             <LoadErrorState error={modulesState.error} onRetry={modulesState.refetch} resource="las comisiones" bare />
           )}
           {!modulesState.isLoading && !modulesState.isError && modulesState.modules.length === 0 && (
-            <EmptyState
-              title="Este curso no tiene módulos activos"
-              description="La Administración o la Dirección los carga en la ficha del curso, en Gestión académica."
-            />
+            <NoModulesBlocker courseId={courseId} />
           )}
           {!modulesState.isLoading && !modulesState.isError && (
             <div className="flex flex-col gap-4">
               {modulesState.modules.map((module) => (
                 <ModuleSectionPicker key={module.id} module={module} value={overrides[module.id]} onChange={onOverrideChange} />
               ))}
+              <SectionsBlocker courseId={courseId} modules={modulesState.modules} />
             </div>
           )}
         </>
       )}
     </>
   );
+}
+
+function missingCourseChoice({ course, choosesEdition, edition, modulesState, overrides }) {
+  if (!course) return 'Falta elegir el curso.';
+  if (choosesEdition && !edition) return 'Falta elegir la comisión del curso.';
+  if (modulesState.isLoading || modulesState.isError) return null;
+  if (modulesState.modules.length === 0) return 'Faltan los módulos del curso.';
+  const pending = modulesState.modules.filter((module) => module.sections.length > 0 && !isModuleResolved(module, overrides));
+  return pending.length ? `Falta la comisión de: ${pending.map((module) => module.name).join(', ')}.` : null;
 }
 
 function hasStarted(edition) {
@@ -266,13 +275,11 @@ export function InscribirAlumno() {
   const legajo = useLegajoAlumno(id);
   const studentName = legajo.data ? `${legajo.data.nombre} ${legajo.data.apellido}` : '';
 
-  const [tab, setTab] = useState('career');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { tab, courseId, editionId, overrides } = readCourseSelection(searchParams);
   const [query, setQuery] = useState('');
   const [programId, setProgramId] = useState(null);
   const [cohortId, setCohortId] = useState(null);
-  const [courseId, setCourseId] = useState(null);
-  const [editionId, setEditionId] = useState(null);
-  const [overrides, setOverrides] = useState({});
   const [reviewing, setReviewing] = useState(false);
   const [banner, setBanner] = useState(null);
   const [result, setResult] = useState(null);
@@ -309,14 +316,15 @@ export function InscribirAlumno() {
     modulesState.modules.every((module) => module.sections.length === 0 || isModuleResolved(module, overrides));
   const ready = careerReady || courseReady;
 
+  function select(changes) {
+    setSearchParams((current) => writeCourseSelection(current, changes), { replace: true });
+  }
+
   function changeTab(next) {
-    setTab(next);
+    select({ tab: next, courseId: null, editionId: null, overrides: {} });
     setQuery('');
     setProgramId(null);
     setCohortId(null);
-    setCourseId(null);
-    setEditionId(null);
-    setOverrides({});
     setBanner(null);
   }
 
@@ -327,34 +335,30 @@ export function InscribirAlumno() {
   }
 
   function changeCourse(next) {
-    setCourseId(next);
-    setEditionId(null);
-    setOverrides({});
+    select({ courseId: next, editionId: null, overrides: {} });
     setBanner(null);
   }
 
   function changeEdition(next) {
-    setEditionId(next);
-    setOverrides({});
+    select({ editionId: next, overrides: {} });
     setBanner(null);
   }
 
   function changeOverride(courseSubjectId, sectionId) {
-    setOverrides((current) => ({ ...current, [courseSubjectId]: sectionId }));
+    select({ overrides: { ...overrides, [courseSubjectId]: sectionId } });
     setBanner(null);
   }
 
   function handleFailure(error) {
     setReviewing(false);
     if (error?.code === 'AMBIGUOUS_COURSE_EDITION' || error?.code === 'COURSE_EDITION_NOT_AVAILABLE') {
-      setEditionId(null);
-      setOverrides({});
+      select({ editionId: null, overrides: {} });
       refreshOccupancy();
       setBanner(EDITION_UNAVAILABLE_MESSAGE);
       return;
     }
     if (tab === 'course' && error?.status === 409) {
-      setOverrides({});
+      select({ overrides: {} });
       refreshOccupancy();
       setBanner(FULL_SECTION_MESSAGE);
       return;
@@ -517,6 +521,11 @@ export function InscribirAlumno() {
                 )}
               </dl>
               <Button variant="primary" disabled={!ready} onClick={() => setReviewing(true)}>Revisar inscripción</Button>
+              {tab === 'course' && !ready && (
+                <p className="text-size-12 text-ink-faint">
+                  {missingCourseChoice({ course, choosesEdition, edition, modulesState, overrides })}
+                </p>
+              )}
             </Card>
           </div>
         )}

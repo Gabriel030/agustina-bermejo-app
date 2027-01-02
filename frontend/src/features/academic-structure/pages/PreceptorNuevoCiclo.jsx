@@ -1,6 +1,6 @@
 import { Notice } from '@/components/Notice';
 import { useId, useReducer, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { Plus, CheckCircle2 } from 'lucide-react';
 import { PageContainer } from '@/components/PageContainer';
 import { Card } from '@/components/Card';
@@ -768,9 +768,11 @@ export function PreceptorNuevoCiclo() {
   const [copiedCycleId] = useState(() => searchParams.get('copiarDe'));
 
   const { coursePathFor } = useCycleDestinations();
-  const back = initialCourseId
-    ? { to: coursePathFor(initialCourseId), label: 'Curso' }
-    : { to: '/oferta-academica', label: 'Oferta académica' };
+  const returnTo = useLocation().state?.from;
+  const coursePath = initialCourseId ? coursePathFor(initialCourseId) : null;
+  const back = returnTo ?? (coursePath
+    ? { to: coursePath, label: 'Curso' }
+    : { to: '/oferta-academica', label: 'Oferta académica' });
 
   function handleCycleCreated(cycleId) {
     setSearchParams({ cicloId: String(cycleId) }, { replace: true });
@@ -780,9 +782,9 @@ export function PreceptorNuevoCiclo() {
     <PageContainer title={initialCourseId ? 'Abrir comisión' : 'Alta de ciclo académico'} back={back}>
       <div className="flex flex-col gap-5">
         {initialCycleId && <ResumedCycleGate cycleId={initialCycleId} onCycleCreated={handleCycleCreated} />}
-        {!initialCycleId && initialCourseId && !copiedCycleId && <CourseOpeningForm courseId={initialCourseId} coursePath={back.to} />}
+        {!initialCycleId && initialCourseId && !copiedCycleId && <CourseOpeningForm courseId={initialCourseId} coursePath={coursePath} />}
         {!initialCycleId && initialCourseId && copiedCycleId && (
-          <DuplicatedCourseOpeningForm courseId={initialCourseId} coursePath={back.to} sourceCycleId={copiedCycleId} />
+          <DuplicatedCourseOpeningForm courseId={initialCourseId} coursePath={coursePath} sourceCycleId={copiedCycleId} />
         )}
         {!initialCycleId && !initialCourseId && <CycleWizard resumedCycle={null} onCycleCreated={handleCycleCreated} />}
       </div>

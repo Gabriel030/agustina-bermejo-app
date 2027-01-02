@@ -5,10 +5,12 @@ import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
 import { LoadErrorState } from '@/components/LoadErrorState';
 import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
+import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/table/DataTable';
 import { TableToolbar } from '@/components/table/TableToolbar';
 import { useCiclos, useCycleOccupancy } from '@/features/academic-structure/hooks/useCiclos';
 import { EDITION_PHASES, EDITION_SEGMENTS, editionCode, editionPhase } from '@/features/academic-structure/lib/courseEditions';
+import { useScreenLink } from '@/hooks/useScreenLink';
 import { formatearFecha } from '@/lib/comisiones';
 import { TEACHING_MODE_LABELS } from '@/lib/teachingMode';
 
@@ -105,6 +107,7 @@ function buildColumns(locked) {
 
 export function CourseEditionsTable({ courseId, locked }) {
   const navigate = useNavigate();
+  const openPath = useScreenLink()('oferta-academica/nuevo-ciclo', `oferta-academica/nuevo-ciclo?courseId=${courseId}`);
   const [searchParams, setSearchParams] = useSearchParams();
   const { data, isLoading, isError, error, refetch } = useCiclos({ courseId });
   const segment = EDITION_SEGMENTS.find((option) => option.id === searchParams.get('estado')) ?? EDITION_SEGMENTS[0];
@@ -135,7 +138,17 @@ export function CourseEditionsTable({ courseId, locked }) {
       {isError ? (
         <LoadErrorState error={error} onRetry={refetch} resource="las comisiones" />
       ) : !isLoading && !hasCycles ? (
-        <EmptyState title="Todavía no tiene comisiones" />
+        <EmptyState
+          title="Todavía no tiene comisiones"
+          description={openPath ? undefined : 'Las abre Preceptoría o Dirección.'}
+          action={openPath && (locked ? (
+            <Button variant="outline" disabled>Abrir la primera comisión</Button>
+          ) : (
+            <Button asChild variant="outline">
+              <Link to={openPath}>Abrir la primera comisión</Link>
+            </Button>
+          ))}
+        />
       ) : (
         <>
           <TableToolbar

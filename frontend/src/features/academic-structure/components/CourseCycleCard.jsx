@@ -18,6 +18,7 @@ import { SectionScheduleRequestAction } from '@/features/academic-structure/comp
 import { useCicloSecciones, useCiclos } from '@/features/academic-structure/hooks/useCiclos';
 import { EDIT_LOCK_HINT_ID } from '@/features/academic-structure/lib/editLock';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useScreenLink } from '@/hooks/useScreenLink';
 import { useCanDoAction } from '@/hooks/useCanDoAction';
 import { isScreenGranted } from '@/routes/permissionGating';
 
@@ -50,6 +51,7 @@ const ENROLLED_SCREEN = 'oferta-academica/ciclos/:cycleId/comisiones/:sectionId/
 
 function CycleSection({ cycle, locked }) {
   const { roleBase } = useActiveRole();
+  const screenLink = useScreenLink();
   const { permissionCodes } = useMyPermissions();
   const canManagePreceptors = useCanDoAction('managePreceptors');
   const { data: sections, isLoading, isError, error, refetch } = useCicloSecciones(cycle.id);
@@ -65,7 +67,27 @@ function CycleSection({ cycle, locked }) {
   if (isError) return <LoadErrorState error={error} onRetry={refetch} resource="la comisión" />;
 
   const section = sections?.[0];
-  if (!section) return <EmptyState title="Este ciclo aún no tiene comisión cargada." className="py-4" />;
+  if (!section) {
+    const resumes = cycle.status === 'DRAFT' || cycle.status === 'REJECTED';
+    const path = screenLink(
+      'oferta-academica/nuevo-ciclo',
+      `oferta-academica/nuevo-ciclo?${resumes ? `cicloId=${cycle.id}` : `courseId=${cycle.courseId}`}`,
+    );
+    return (
+      <EmptyState
+        title="Este ciclo aún no tiene comisión cargada."
+        className="py-4"
+        description={path ? undefined : 'La carga Preceptoría o Dirección.'}
+        action={path && (locked ? (
+          <Button variant="outline" size="sm" disabled>{resumes ? 'Cargar comisión' : 'Abrir comisión'}</Button>
+        ) : (
+          <Button variant="outline" size="sm" asChild>
+            <Link to={path}>{resumes ? 'Cargar comisión' : 'Abrir comisión'}</Link>
+          </Button>
+        ))}
+      />
+    );
+  }
 
   const preceptors = section.preceptors ?? [];
   const slot = section.slots?.[0];

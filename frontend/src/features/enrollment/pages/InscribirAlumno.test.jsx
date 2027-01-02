@@ -313,7 +313,7 @@ describe('InscribirAlumno', () => {
     await user.click(await screen.findByRole('button', { name: 'Confirmar inscripción' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('La comisión se llenó mientras elegías');
-    expect(screen.getByRole('button', { name: 'Revisar inscripción' })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Revisar inscripción' })).toBeDisabled());
   });
 
   it('tells the staff member the student is on the waitlist when the server answers WAITLISTED', async () => {
@@ -373,7 +373,7 @@ describe('InscribirAlumno', () => {
     await user.click(await screen.findByRole('tab', { name: 'Curso' }));
     await user.click(await screen.findByRole('radio', { name: /Inglés B1/ }));
 
-    expect(await screen.findByText(/La Administración o la Dirección los carga en la ficha del curso/)).toBeInTheDocument();
+    expect(await screen.findByText(/hace falta (cargar )?al menos un módulo/)).toBeInTheDocument();
   });
 
   it('says how to unblock a module whose sections are all full', async () => {

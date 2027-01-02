@@ -59,10 +59,12 @@ export function CourseSheetPage() {
   const { id, cursoId } = useParams();
   const courseId = id ?? cursoId;
   const { roleBase } = useActiveRole();
-  const fromOffer = useLocation().pathname.includes('/oferta-academica/');
-  const back = fromOffer
+  const location = useLocation();
+  const fromOffer = location.pathname.includes('/oferta-academica/');
+  const listBack = fromOffer
     ? { to: '/oferta-academica?tab=cursos', label: 'Oferta académica' }
     : { to: '/gestion-academica?section=cursos', label: 'Cursos' };
+  const back = location.state?.from ?? listBack;
   const { data: course, isLoading, isError, error, refetch } = useCourse(courseId);
 
   if (!course && (isLoading || !isError)) {
@@ -80,7 +82,7 @@ export function CourseSheetPage() {
           error={error}
           onRetry={refetch}
           resource="el curso"
-          backTo={back.to}
+          backTo={listBack.to}
           backLabel={fromOffer ? 'la oferta académica' : 'cursos'}
         />
       </PageContainer>
