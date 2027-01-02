@@ -41,6 +41,12 @@ import com.red_escuela.backend.testsupport.SlowTest;
 import com.red_escuela.backend.billing.note.service.AdmissionApplicationExpiryJob;
 import com.red_escuela.backend.enrollment.api.AdmissionApplicationExpiryPort;
 import jakarta.persistence.EntityManager;
+import com.red_escuela.backend.billing.payment.dto.RegisterCashPaymentRequest;
+import com.red_escuela.backend.billing.payment.usecase.PreviewCashPaymentUseCase;
+import com.red_escuela.backend.billing.payment.usecase.RegisterCashPaymentUseCase;
+import com.red_escuela.backend.shared.domain.Money;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -92,6 +98,9 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
     @Autowired private UploadPaymentReceiptUseCase uploadPaymentReceiptUseCase;
     @Autowired private ApprovePaymentReceiptUseCase approvePaymentReceiptUseCase;
     @Autowired private RejectPaymentReceiptUseCase rejectPaymentReceiptUseCase;
+
+    @Autowired private PreviewCashPaymentUseCase previewCashPaymentUseCase;
+    @Autowired private RegisterCashPaymentUseCase registerCashPaymentUseCase;
 
     private BillingInvariantChecker invariants;
 
@@ -323,6 +332,66 @@ class AdmissionApplicationExpirationIT extends AbstractIntegrationTest {
         assertThat(expired).isEqualTo(1L);
         assertThat(jdbc.queryForObject("select count(*) from credit_note where invoice_id = ?", Long.class, invoice.getId())).isEqualTo(1L);
         assertThat(statusOf(application)).isEqualTo(ProgramEnrollmentApplicationStatus.EXPIRED);
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    private void registerCashDated(ProgramEnrollmentApplication application, Money amount, LocalDate paidOn) {
+        Person admin = transactionTemplate.execute(status -> {
+            Person person = persistPerson("ADM" + System.nanoTime());
+            person.getRoles().add(roleRepository.findByName("ADMINISTRATIVO").orElseThrow());
+            return person;
+        });
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(admin.getId().toString(), null, "ROLE_ADMINISTRATIVO"));
+        try {
+            String fingerprint = previewCashPaymentUseCase.previewCashPayment(application.getStudent().getId(), amount).fingerprint();
+            registerCashPaymentUseCase.registerCashPayment(application.getStudent().getId(),
+                    new RegisterCashPaymentRequest(amount, paidOn, null, null, fingerprint), "late-admission-" + System.nanoTime());
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private List<String> admissionInvoiceStatusesOf(Invoice cancelled) {
+        return jdbc.queryForList("select payment_status from invoice where student_current_account_id = ? order by id", String.class, accountIdOf(cancelled));
+    }
+
+    @Test
+    @Tag("D-315")
+    @Tag("D-232")
+    void aCashPaymentDatedWithinTheAdmissionLoadedAfterTheExpiryReissuesTheInvoiceAndEnrolls() {
+        ProgramEnrollmentApplication application = requestApplication();
+        Invoice invoice = approve(application);
+        MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(1));
+        assertThat(expiration.expireWhenAdmissionClosedAndUnpaid(application.getId())).isTrue();
+        MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(3));
+        com.red_escuela.backend.billing.support.PriceFixtures.persistPriceVersion(application.getProgram().getId(), null, FeeType.ENROLLMENT_FEE,
+                "Matrícula con aumento", ars(BigDecimal.valueOf(60000)), ADMISSION_END.plusDays(2),
+                transactionTemplate.execute(status -> persistPerson("DIRP" + System.nanoTime()).getId()));
+
+        registerCashDated(application, invoice.getAmounts().total().value(), ADMISSION_END);
+
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(isEnrolled(application)).isTrue());
+        assertThat(statusOf(application)).isEqualTo(ProgramEnrollmentApplicationStatus.APPROVED);
+        assertThat(admissionInvoiceStatusesOf(invoice)).containsExactly("CANCELLED", "PAID");
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("D-315")
+    @Tag("D-252")
+    void aCashPaymentDatedAfterTheAdmissionClosedStaysAsCreditAndDoesNotEnroll() {
+        ProgramEnrollmentApplication application = requestApplication();
+        Invoice invoice = approve(application);
+        MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(1));
+        assertThat(expiration.expireWhenAdmissionClosedAndUnpaid(application.getId())).isTrue();
+        MutableClock.INSTANCE.setDate(ADMISSION_END.plusDays(3));
+
+        registerCashDated(application, invoice.getAmounts().total().value(), ADMISSION_END.plusDays(1));
+
+        await().during(Duration.ofSeconds(2)).atMost(Duration.ofSeconds(10))
+                .untilAsserted(() -> assertThat(admissionInvoiceStatusesOf(invoice)).containsExactly("CANCELLED"));
+        assertThat(statusOf(application)).isEqualTo(ProgramEnrollmentApplicationStatus.EXPIRED);
+        assertThat(isEnrolled(application)).isFalse();
         invariants.assertAllBillingInvariantsHold();
     }
 

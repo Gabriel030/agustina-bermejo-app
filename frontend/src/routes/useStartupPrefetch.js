@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { readLastRole, readTabRole, resolveActiveRole } from '@/lib/activeRole';
 import { myModulesQuery } from '@/hooks/useMyModules';
-import { ROLE_CONFIG } from '@/routes/roleConfig';
+import { roleConfigFor } from '@/routes/roleConfig';
 import { firstRealPage } from '@/routes/menuAccess';
 import { preloadRolePage } from '@/routes/preloadPage';
 import { appPath, rolePrefix } from '@/lib/appPaths';
@@ -26,12 +26,12 @@ export function useStartupPrefetch(usuario) {
 
   useEffect(() => {
     if (!userId || !role) return;
-    ROLE_CONFIG[role]?.Layout?.preload?.();
+    roleConfigFor(role)?.Layout?.preload?.();
     if (pathname.startsWith(`${rolePrefix(role)}/`)) {
       preloadRolePage(role, pathname);
       return;
     }
-    const pages = ROLE_CONFIG[role]?.pages;
+    const pages = roleConfigFor(role)?.pages;
     const landing = pages ? firstRealPage(role, pages) : null;
     if (landing) preloadRolePage(role, appPath(role, landing));
   }, [userId, role, pathname]);

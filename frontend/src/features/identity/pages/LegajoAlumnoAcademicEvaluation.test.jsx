@@ -337,6 +337,27 @@ describe('LegajoAlumno academic and evaluation tabs', () => {
     expect(screen.getByText('Módulos pendientes · 1')).toBeInTheDocument();
   });
 
+  it('shows a held course seat as pending payment with its deadline and both ways out', async () => {
+    auth.roles = ['ADMINISTRATIVO'];
+    mockStudent({ programs: [], courses: [{ ...COURSE_ENROLLMENT, status: 'WAITLISTED', paymentDueAt: '2026-11-08T12:00:00' }] });
+    const user = userEvent.setup();
+    renderLegajo();
+    await user.click(await screen.findByRole('tab', { name: 'Académico' }));
+
+    expect(await screen.findByText('Pendiente de pago.')).toBeInTheDocument();
+    expect(screen.getByText(/reservado hasta el 08\/11\/2026 a las 12:00/)).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Acciones del curso/ }));
+    expect(await screen.findByRole('menuitem', { name: 'Cancelar reserva' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    server.use(
+      http.get(`${API}/course-enrollments/:id/student-discounts`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/refunds`, () => HttpResponse.json([])),
+      http.get(`${API}/students/:id/refund-eligibility`, () => new HttpResponse(null, { status: 404 })),
+    );
+    await user.click(screen.getByRole('button', { name: 'Ver lo que falta pagar' }));
+    expect(screen.getByRole('tab', { name: 'Financiero' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('shows the empty state when the student has no enrollments', async () => {
     mockStudent({ programs: [] });
     const user = userEvent.setup();

@@ -12,13 +12,23 @@ export const ROLE_LABELS = {
   PLATFORM_ADMIN: 'Plataforma',
 };
 
+export function isCustomRole(role) {
+  return !ROLE_ORDER.includes(role) && role !== PLATFORM_ROLE;
+}
+
+const catalogLabels = new Map();
+
+export function registerRoleLabels(roles) {
+  roles?.forEach(({ code, label }) => catalogLabels.set(code, label));
+}
+
 function orderIndex(role) {
   const index = ROLE_ORDER.indexOf(role);
-  return index < 0 ? ROLE_ORDER.length : index;
+  return index < 0 ? ROLE_ORDER.length - 1.5 : index;
 }
 
 export function roleLabel(role) {
-  return ROLE_LABELS[role] ?? role;
+  return ROLE_LABELS[role] ?? catalogLabels.get(role) ?? role;
 }
 
 export function sortRoles(roles) {
