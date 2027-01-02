@@ -87,7 +87,8 @@ public class CourseEnrollmentFinder {
         return new CourseEnrollmentDetailView(
                 enrollment.getId(), enrollment.getCourse().getId(), enrollment.getCourse().getName(),
                 enrollment.getStatus() == null ? null : enrollment.getStatus().name(),
-                enrollment.getEnrollmentDate(), enrollment.getCompletionDate());
+                enrollment.getEnrollmentDate(), enrollment.getCompletionDate(),
+                enrollment.isSeatHeld() ? enrollment.getSeatHeldUntil() : null);
     }
 
     public EnrollmentBillingView requireBillingViewById(Long id) {

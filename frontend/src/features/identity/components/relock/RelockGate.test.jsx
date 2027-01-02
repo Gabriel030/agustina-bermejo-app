@@ -66,6 +66,12 @@ function renderApp() {
   );
 }
 
+async function renderOpenShell() {
+  renderApp();
+  await screen.findByText('shell');
+  await act(async () => {});
+}
+
 function setVisibility(state) {
   Object.defineProperty(document, 'visibilityState', { value: state, configurable: true });
   act(() => {
@@ -126,8 +132,7 @@ describe('RelockGate', () => {
   it('neverLocksWhoDidNotActivateThePasskey', async () => {
     localStorage.setItem('sessionHint', '1');
     mockSession({ relockEnabled: false });
-    renderApp();
-    await screen.findByText('shell');
+    await renderOpenShell();
 
     goToBackgroundFor(60 * 60 * 1000);
 
@@ -138,8 +143,7 @@ describe('RelockGate', () => {
   it('doesNotLockBeforeFiveMinutesInBackground', async () => {
     seedEnrolledSession({ tab: true });
     mockSession();
-    renderApp();
-    await screen.findByText('shell');
+    await renderOpenShell();
 
     goToBackgroundFor(4 * 60 * 1000);
     expect(calls).not.toContain('lock');
@@ -151,8 +155,7 @@ describe('RelockGate', () => {
     const user = userEvent.setup();
     seedEnrolledSession({ tab: true });
     mockSession();
-    renderApp();
-    await screen.findByText('shell');
+    await renderOpenShell();
     await user.type(screen.getByLabelText('borrador'), 'sin guardar');
 
     goToBackgroundFor(5 * 60 * 1000);
@@ -176,8 +179,7 @@ describe('RelockGate', () => {
       served += 1;
       return HttpResponse.json([]);
     }));
-    renderApp();
-    await screen.findByText('shell');
+    await renderOpenShell();
     goToBackgroundFor(5 * 60 * 1000);
     await screen.findByText(LOCKED_TITLE);
 
@@ -240,8 +242,7 @@ describe('RelockGate', () => {
   it('locksWhenADataRequestFindsTheSessionLockedAndKeepsTheScreen', async () => {
     seedEnrolledSession({ tab: true });
     mockSession();
-    renderApp();
-    await screen.findByText('shell');
+    await renderOpenShell();
     server.use(
       http.get(`${API}/institutions`, () => new HttpResponse(null, { status: 401 })),
       http.post(`${API}/auth/refresh`, () => HttpResponse.json(errorBody('SESSION_LOCKED'), { status: 423 })),
@@ -256,8 +257,7 @@ describe('RelockGate', () => {
   it('locksAndUnlocksTogetherWithAnotherTab', async () => {
     seedEnrolledSession({ tab: true });
     mockSession();
-    renderApp();
-    await screen.findByText('shell');
+    await renderOpenShell();
     const otherTab = new BroadcastChannel('session-relock');
 
     otherTab.postMessage('locked');
