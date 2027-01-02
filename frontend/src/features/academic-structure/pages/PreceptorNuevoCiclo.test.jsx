@@ -8,6 +8,7 @@ import { server } from '@/test/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorNuevoCiclo } from './PreceptorNuevoCiclo';
 import { termFixture } from '@/test/fixtures/terms';
+import { writeTabRole } from '@/lib/activeRole';
 
 vi.mock('@/hooks/useActiveRole', async () => await import('@/test/activeRoleFromUrl'));
 
@@ -425,5 +426,22 @@ describe('PreceptorNuevoCiclo', () => {
     await user.click(screen.getByRole('button', { name: 'Enviar a aprobación' }));
 
     await waitFor(() => expect(calls).toEqual([{ personIds: [31] }, 'submit']));
+  });
+
+  it.each([
+    [['academicstructure.manage_offering_cycle'], '/oferta-academica/cursos/10'],
+    [['academicstructure.manage_offering_cycle', 'academicstructure.manage_courses'], '/gestion-academica/cursos/10'],
+  ])('takes a new role back to a course sheet it can open with %s', async (permissionCodes, href) => {
+    writeTabRole('SECRETARIA');
+    mockCatalog();
+    server.use(http.get(`${API}/me/permissions`, () => HttpResponse.json({ permissionCodes })));
+    renderWithProviders(
+      <Routes>
+        <Route path="/oferta-academica/nuevo-ciclo" element={<PreceptorNuevoCiclo />} />
+      </Routes>,
+      { route: '/oferta-academica/nuevo-ciclo?courseId=10' },
+    );
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Curso' })).toHaveAttribute('href', href));
   });
 });

@@ -11,8 +11,6 @@ import { LoadErrorState } from '@/components/LoadErrorState';
 import { Button } from '@/components/ui/button';
 import { useProgram } from '@/features/academic-structure/hooks/usePrograms';
 import { useCiclos, useCicloSecciones } from '@/features/academic-structure/hooks/useCiclos';
-import { useMyPermissions } from '@/hooks/useMyPermissions';
-import { canEditOffer } from '@/features/academic-structure/lib/offerPaths';
 import { ResumeCycleButton } from '@/features/academic-structure/components/ResumeCycleButton';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
 import { SectionScheduleRequestAction } from '@/features/academic-structure/components/SectionScheduleRequestAction';
@@ -21,6 +19,7 @@ import { SectionPendingScheduleNotice } from '@/features/academic-structure/comp
 import { ProgramFicha } from '@/features/academic-structure/components/ProgramFicha';
 import { OfferingImageCard } from '@/features/academic-structure/components/OfferingImageCard';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useCanDoAction } from '@/hooks/useCanDoAction';
 
 const CICLO_STATUS_CONFIG = {
   DRAFT: { label: 'En construcción', tone: 'neutral' },
@@ -45,7 +44,6 @@ function formatHora(t) {
   return t?.slice(0, 5) ?? '—';
 }
 
-const PRECEPTOR_MANAGER_ROLES = ['director', 'administrativo', 'subdirector'];
 
 function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
   const { roleBase } = useActiveRole();
@@ -53,7 +51,7 @@ function FilaSeccion({ seccion, ciclo, editingId, onEdit, onCloseEdit }) {
   const cfg = SECCION_STATUS_CONFIG[seccion.status] ?? { label: seccion.status, tone: 'neutral' };
   const titular = seccion.instructors?.find((i) => i.role === 'LEAD');
   const slotsPrimero = seccion.slots?.[0];
-  const canManagePreceptors = PRECEPTOR_MANAGER_ROLES.includes(roleBase);
+  const canManagePreceptors = useCanDoAction('managePreceptors');
   const editing = canManagePreceptors && editingId === seccion.id;
   const locked = editingId !== null && !editing;
   const preceptors = seccion.preceptors ?? [];
@@ -194,8 +192,7 @@ function PanelCiclo({ ciclo }) {
 
 export function PreceptorDetalleCarrera() {
   const { roleBase } = useActiveRole();
-  const { permissionCodes } = useMyPermissions();
-  const canEdit = roleBase === 'director' && canEditOffer(permissionCodes, roleBase, 'academicstructure.manage_programs');
+  const canEdit = useCanDoAction('editProgramSheet');
   const { programaId } = useParams();
   const navigate = useNavigate();
   const {

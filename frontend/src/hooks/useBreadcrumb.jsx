@@ -8,10 +8,9 @@ import { Skeleton } from '@/components/Skeleton';
 import { ROLE_ROUTES, SHARED_ROUTES, foreignStaffRoutesFor } from '@/routes/featureRoutes';
 import { procedureOf } from '@/features/graduation/procedures/lib/procedures';
 import { useActiveRole } from '@/hooks/useActiveRole';
-import { STAFF_ROLE_BASES, appPath, rolePrefix } from '@/lib/appPaths';
-
-const RECORD_ROLES = ['preceptor', 'administrativo', 'subdirector', 'director'];
-const OFFICE_ROLES = ['administrativo', 'subdirector', 'director'];
+import { STAFF_ROLE_BASES, appPath, isStaffRoleBase, rolePrefix } from '@/lib/appPaths';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { canDoAction } from '@/lib/actionAccess';
 
 const ETIQUETA_TAB_COMISION = {
   avisos: 'Avisos',
@@ -57,6 +56,9 @@ export function useBreadcrumb() {
   const params = useParams();
   const [searchParams] = useSearchParams();
   const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
+  const permissionsLoaded = Boolean(permissionCodes);
+  const mayTrail = (action) => (permissionsLoaded ? canDoAction(action, roleBase, permissionCodes) : isStaffRoleBase(roleBase));
 
   const enDetalleMateria = /^\/alumno\/mis-carreras\/materias\/[^/]+$/.test(location.pathname);
   const { data: inscripcion } = useMiInscripcion(params.id, enDetalleMateria);
@@ -67,14 +69,14 @@ export function useBreadcrumb() {
   const enMatriculaAnticipada = /^\/alumno\/pagos\/carrera\/[^/]+\/matricula-anticipada$/.test(location.pathname);
     const { data: carreras } = useMisMatriculaciones(enMatriculaAnticipada);
 
-  const enLegajoAlumno = RECORD_ROLES.includes(roleBase) && /^\/alumnos\/(?!nuevo$)[^/]+$/.test(location.pathname);
-  const { data: legajo } = useLegajoAlumno(params.id, enLegajoAlumno);
+  const enLegajoAlumno = mayTrail('openStudentRecord') && /^\/alumnos\/(?!nuevo$)[^/]+$/.test(location.pathname);
+  const { data: legajo } = useLegajoAlumno(params.id, enLegajoAlumno && permissionsLoaded);
 
-  const enPedirReembolso = OFFICE_ROLES.includes(roleBase) && /^\/alumnos\/[^/]+\/reembolsos\/nuevo$/.test(location.pathname);
-  const { data: legajoReembolso } = useLegajoAlumno(params.id, enPedirReembolso);
+  const enPedirReembolso = mayTrail('openStudentBillingTrail') && /^\/alumnos\/[^/]+\/reembolsos\/nuevo$/.test(location.pathname);
+  const { data: legajoReembolso } = useLegajoAlumno(params.id, enPedirReembolso && permissionsLoaded);
 
-  const enLegajoPersonal = OFFICE_ROLES.includes(roleBase) && /^\/personal\/[^/]+$/.test(location.pathname);
-  const { data: legajoPersonal } = useLegajoPersonal(params.id, enLegajoPersonal);
+  const enLegajoPersonal = mayTrail('openStaffRecord') && /^\/personal\/[^/]+$/.test(location.pathname);
+  const { data: legajoPersonal } = useLegajoPersonal(params.id, enLegajoPersonal && permissionsLoaded);
 
   const enNuevoAviso = /^\/mis-comisiones\/[^/]+\/avisos\/nuevo$/.test(location.pathname);
   const enEditarAviso = /^\/mis-comisiones\/[^/]+\/avisos\/[^/]+\/editar$/.test(location.pathname);
@@ -86,7 +88,7 @@ export function useBreadcrumb() {
   const enRevisarConfiguracion = /^\/revisar-configuracion\/[^/]+$/.test(location.pathname);
   const { data: configRevisar } = useConfiguracionComisionStaff(enRevisarConfiguracion ? params.sectionId : undefined);
 
-  const enNotaDeCredito = OFFICE_ROLES.includes(roleBase) && /^\/facturacion\/cuotas\/[^/]+\/nota-de-credito$/.test(location.pathname);
+  const enNotaDeCredito = mayTrail('openStudentBillingTrail') && /^\/facturacion\/cuotas\/[^/]+\/nota-de-credito$/.test(location.pathname);
   const billingInboxDetail = /^\/aprobaciones(?:\/facturacion)?\/(\d+)$/.exec(location.pathname);
   if (billingInboxDetail) {
     const requestLabel = `Pedido N.º ${billingInboxDetail[1]}`;

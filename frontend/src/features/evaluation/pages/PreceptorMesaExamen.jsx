@@ -32,12 +32,12 @@ import { ExamBoardCorrectionsCard } from '@/features/evaluation/components/ExamB
 import { AUTHORIZE_GRADE_PERMISSION } from '@/features/evaluation/lib/examBoardGradeChanges';
 import { ExamBoardGradesSection } from '@/features/evaluation/components/ExamBoardGradesSection';
 import { ExamCertificatesSection } from '@/features/evaluation/components/ExamCertificatesSection';
-import { certificateCaps } from '@/features/evaluation/lib/examCertificates';
 import { buildExamBoardListColumns } from '@/features/evaluation/components/examBoardListColumns';
 import { EXAM_BOARD_EMPTY_TITLE, EXAM_BOARD_SEGMENTS, countExamBoardsByStatus, examBoardSegment, filterExamBoards } from '@/features/evaluation/lib/examBoardList';
 import { useMesas, useMesa, useAnotados, useCerrarActa, useDarDeBajaInscripcion, useReprogramarMesa, useCancelarMesa, useDescargarActaMesa, useCambiarCupoMesa, useReabrirMesa } from '@/features/evaluation/hooks/useMesasDeExamen';
 import { useCreateManualRegistration } from '@/features/evaluation/hooks/useExamBoardTribunal';
 import { MANAGE_EXAM_BOARDS_PERMISSION } from '@/features/evaluation/lib/examBoardTribunal';
+import { canDoAction } from '@/lib/actionAccess';
 
 const ESTADO_MESA = {
   SCHEDULED: { label: 'Agendada', tone: 'accent' }, CLOSED: { label: 'Cerrada', tone: 'neutral' },
@@ -346,7 +346,7 @@ function DetalleMesa({ mesaId, role, onBack }) {
         <ExamBoardCorrectionsCard boardId={mesaId} closed={mesa.status === 'CLOSED'} canAuthorize={permissionCodes?.has(AUTHORIZE_GRADE_PERMISSION) ?? false} />
       )}
 
-      {certificateCaps(role).issues && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} onBack={onBack} />}
+      {canDoAction('issueExamCertificates', role, permissionCodes) && mesa.status === 'CLOSED' && <ExamCertificatesSection mesaId={mesaId} onBack={onBack} />}
 
       {reprogramando && (
         <ReprogramarMesaDialog open onClose={() => setReprogramando(false)} mesa={mesa} enviando={reprogramar.isPending} onConfirmar={enviarReprogramacion} />

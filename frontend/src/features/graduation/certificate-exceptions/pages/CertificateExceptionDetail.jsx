@@ -22,6 +22,7 @@ import {
   useWithdrawCertificateException,
 } from '@/features/graduation/certificate-exceptions/hooks/useCertificateExceptions';
 import { formatFullDate, organismLabelOf, overdueLabel } from '@/features/graduation/certificate-exceptions/lib/certificateExceptions';
+import { useCanDoAction } from '@/hooks/useCanDoAction';
 
 function Fact({ label, children }) {
   return (
@@ -84,8 +85,8 @@ function ForbiddenOrMissing({ error, backTo }) {
 export function CertificateExceptionDetail() {
   const { id } = useParams();
   const { usuario } = useAuth();
-  const isDirector = (usuario?.roles ?? []).includes('DIRECTOR');
-  const backTo = isDirector ? DIRECTOR_EXCEPTIONS_PATH : '/constancias';
+  const canDecide = useCanDoAction('decideCertificateException');
+  const backTo = canDecide ? DIRECTOR_EXCEPTIONS_PATH : '/constancias';
   const query = useCertificateException(id);
   const { rows } = useDescribedExceptions(query.data ? [query.data] : undefined);
   const withdraw = useWithdrawCertificateException();
@@ -158,7 +159,7 @@ export function CertificateExceptionDetail() {
           </dl>
           <p className="text-size-12 text-ink-faint">La excepción no reemplaza la asistencia.</p>
         </SectionCard>
-        {isDirector && isPending && (
+        {canDecide && isPending && (
           <SectionCard title="Tu decisión">
             <div className="flex flex-wrap gap-2">
               <Button type="button" variant="primary" className="min-h-11 md:min-h-0" onClick={() => setDialog('approve')}>
@@ -170,7 +171,7 @@ export function CertificateExceptionDetail() {
             </div>
           </SectionCard>
         )}
-        {!isDirector && isPending && ownsRequest && (
+        {!canDecide && isPending && ownsRequest && (
           <SectionCard title="Tu pedido">
             <div>
               <Button type="button" variant="destructive" className="min-h-11 md:min-h-0" onClick={() => setDialog('withdraw')}>

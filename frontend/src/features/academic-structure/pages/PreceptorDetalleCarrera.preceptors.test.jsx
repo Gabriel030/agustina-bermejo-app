@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { errorBody } from '@/test/fixtures/errors';
+import { seededPermissionsHandler } from '@/test/mocks/seededPermissionsHandler';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { PreceptorDetalleCarrera } from './PreceptorDetalleCarrera';
 
@@ -53,6 +54,7 @@ function aSection(extra = {}) {
 
 function mockOffer({ cycle = aCycle(), sections = [aSection()] } = {}) {
   server.use(
+    seededPermissionsHandler('DIRECTOR'),
     http.get(`${API}/programs/6`, () => HttpResponse.json({ id: 6, name: 'Gestión Ambiental', totalYears: 3 })),
     http.get(`${API}/academic-offering-cycles`, () => HttpResponse.json([cycle])),
     http.get(`${API}/academic-offering-cycles/:id/sections`, () => HttpResponse.json(sections)),

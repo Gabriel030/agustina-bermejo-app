@@ -40,6 +40,7 @@ import {
 import { PreceptorMultiSelect } from '@/components/PreceptorMultiSelect';
 import { useReplaceSectionPreceptors } from '@/features/academic-structure/hooks/useReplaceSectionPreceptors';
 import { sameIds } from '@/features/academic-structure/lib/sectionPreceptors';
+import { courseSheetPath } from '@/features/academic-structure/lib/courseSheetPath';
 import { useActiveRole } from '@/hooks/useActiveRole';
 import { useMyPermissions } from '@/hooks/useMyPermissions';
 import { RejectionReasonNotice } from '@/features/academic-structure/components/RejectionReasonNotice';
@@ -96,14 +97,13 @@ function leadInstructorName(section) {
   return section.instructors?.find((i) => i.role === 'LEAD')?.name ?? 'Sin titular';
 }
 
-function courseSheetPath(cursoId, roleBase) {
-  return roleBase && roleBase !== 'preceptor' && roleBase !== 'director'
-    ? `/gestion-academica/cursos/${cursoId}`
-    : `/oferta-academica/cursos/${cursoId}`;
-}
-
-function cycleDetailPath(tipo, programaId, cursoId, roleBase) {
-  return tipo === 'programa' ? `/oferta-academica/carreras/${programaId}` : courseSheetPath(cursoId, roleBase);
+function useCycleDestinations() {
+  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
+  const coursePathFor = (cursoId) => courseSheetPath(cursoId, roleBase, permissionCodes);
+  const cycleDetailPath = (tipo, programaId, cursoId) =>
+    tipo === 'programa' ? `/oferta-academica/carreras/${programaId}` : coursePathFor(cursoId);
+  return { coursePathFor, cycleDetailPath };
 }
 
 function estadoInicial() {
@@ -220,7 +220,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
   const loadingLista = state.tipo === 'programa' ? loadingProgramas : loadingCursos;
   const listaFailed = state.tipo === 'programa' ? programasFailed : cursosFailed;
   const refetchLista = state.tipo === 'programa' ? refetchProgramas : refetchCursos;
-  const { roleBase } = useActiveRole();
+  const { cycleDetailPath } = useCycleDestinations();
   const course = state.tipo === 'curso' ? (cursos ?? []).find((c) => String(c.id) === String(state.cursoId)) : null;
 
   async function handleContinuar() {
@@ -320,7 +320,7 @@ function Paso1Periodo({ state, dispatch, onCycleCreated }) {
           {error.alreadyInProgress && (
             <>
               {' '}
-              <Link to={cycleDetailPath(state.tipo, state.programaId, state.cursoId, roleBase)} className="font-medium underline">
+              <Link to={cycleDetailPath(state.tipo, state.programaId, state.cursoId)} className="font-medium underline">
                 {state.tipo === 'programa' ? 'Ir a la carrera' : 'Ir al curso'}
               </Link>
             </>
@@ -617,7 +617,7 @@ function Paso3Resumen({ state, dispatch }) {
   const [error, setError] = useState(null);
   const { data: cycleSections } = useCicloSecciones(state.cicloId);
   const sections = cycleSections ?? [];
-  const { roleBase } = useActiveRole();
+  const { cycleDetailPath } = useCycleDestinations();
   const { permissionCodes } = useMyPermissions();
   const replacePreceptors = useReplaceSectionPreceptors(state.cicloId, 'course-sections');
   const canAssignPreceptors = state.tipo === 'curso' && !!permissionCodes?.has('academicstructure.manage_preceptor_assignments');
@@ -640,7 +640,7 @@ function Paso3Resumen({ state, dispatch }) {
       }
     }
     submitCiclo.mutate(state.cicloId, {
-      onSuccess: () => navigate(cycleDetailPath(state.tipo, state.programaId, state.cursoId, roleBase)),
+      onSuccess: () => navigate(cycleDetailPath(state.tipo, state.programaId, state.cursoId)),
       onError: (err) => setError(SUBMIT_ERROR_MESSAGES[err.code] ?? 'No se pudo enviar a aprobación. Probá de nuevo.'),
     });
   }
@@ -732,7 +732,7 @@ function CycleWizard({ resumedCycle, onCycleCreated }) {
 
 function ResumedCycleGate({ cycleId, onCycleCreated }) {
   const { data: cycle, isLoading, isError } = useCycle(cycleId);
-  const { roleBase } = useActiveRole();
+  const { cycleDetailPath } = useCycleDestinations();
 
   if (isLoading) return <Skeleton className="h-[200px] w-full rounded-control" />;
   if (isError || !cycle) {
@@ -749,7 +749,7 @@ function ResumedCycleGate({ cycleId, onCycleCreated }) {
           title={NOT_EDITABLE_MESSAGE}
           action={
             <Button variant="outline" asChild>
-              <Link to={cycleDetailPath(cycle.programId ? 'programa' : 'curso', cycle.programId, cycle.courseId, roleBase)}>
+              <Link to={cycleDetailPath(cycle.programId ? 'programa' : 'curso', cycle.programId, cycle.courseId)}>
                 Ver el ciclo
               </Link>
             </Button>
@@ -767,9 +767,9 @@ export function PreceptorNuevoCiclo() {
   const [initialCourseId] = useState(() => searchParams.get('courseId'));
   const [copiedCycleId] = useState(() => searchParams.get('copiarDe'));
 
-  const { roleBase } = useActiveRole();
+  const { coursePathFor } = useCycleDestinations();
   const back = initialCourseId
-    ? { to: courseSheetPath(initialCourseId, roleBase), label: 'Curso' }
+    ? { to: coursePathFor(initialCourseId), label: 'Curso' }
     : { to: '/oferta-academica', label: 'Oferta académica' };
 
   function handleCycleCreated(cycleId) {
