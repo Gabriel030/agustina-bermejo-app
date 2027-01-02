@@ -141,7 +141,7 @@ public class CourseService {
 
     private List<AcademicOfferingCycle> findUnclosedEditions(Long courseId) {
         return cycleRepository.findByCourseIdOrderByCreatedAtDesc(courseId).stream()
-                .filter(cycle -> cycle.getStatus() != AcademicOfferingCycleStatus.CLOSED)
+                .filter(cycle -> cycle.getStatus() != AcademicOfferingCycleStatus.CLOSED && !cycle.isSuspended())
                 .toList();
     }
 
