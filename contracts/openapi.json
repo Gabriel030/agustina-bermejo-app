@@ -1168,6 +1168,9 @@
       },
       "AnnouncementResponse" : {
         "properties" : {
+          "audience" : {
+            "$ref" : "#/components/schemas/AudienceSpecResponse"
+          },
           "audienceLabel" : {
             "type" : "string"
           },
@@ -1221,7 +1224,7 @@
             "type" : [ "string", "null" ]
           },
           "status" : {
-            "enum" : [ "SCHEDULED", "SENT" ],
+            "enum" : [ "DRAFT", "SCHEDULED", "SENT" ],
             "type" : "string"
           },
           "title" : {
@@ -1235,7 +1238,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "audienceLabel", "body", "category", "createdAt", "createdBy", "expiresAt", "id", "readCount", "recipientCount", "scheduledFor", "sectionId", "sectionType", "sentAt", "status", "title", "updatedAt", "urgent" ],
+        "required" : [ "audience", "audienceLabel", "body", "category", "createdAt", "createdBy", "expiresAt", "id", "readCount", "recipientCount", "scheduledFor", "sectionId", "sectionType", "sentAt", "status", "title", "updatedAt", "urgent" ],
         "type" : "object"
       },
       "AnnualUpfrontCashPaymentResult" : {
@@ -2623,6 +2626,31 @@
           }
         },
         "required" : [ "key" ],
+        "type" : "object"
+      },
+      "AudienceSpecResponse" : {
+        "properties" : {
+          "instances" : {
+            "items" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "type" : "array"
+          },
+          "key" : {
+            "enum" : [ "ALL", "MUST_TAKE_FINAL", "PROMOTED", "PASSED", "FAILED_COURSE", "EXAM_FAILED", "EXAM_PASSED", "EXAM_MISSING", "TP_FAILED", "TP_MISSING", "TP_PASSED", "FINAL_PASSED", "FINAL_FAILED", "ABSENCES" ],
+            "type" : "string"
+          },
+          "quantifier" : {
+            "enum" : [ "ANY", "ALL", null ],
+            "type" : [ "string", "null" ]
+          },
+          "threshold" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        },
+        "required" : [ "instances", "key", "quantifier", "threshold" ],
         "type" : "object"
       },
       "AudienceStudentResponse" : {
@@ -25342,6 +25370,15 @@
         "required" : [ "billingEnabled" ],
         "type" : "object"
       },
+      "PublishAnnouncementRequest" : {
+        "properties" : {
+          "scheduledFor" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "PublishAnnualUpfrontTermsRequest" : {
         "properties" : {
           "text" : {
@@ -38401,6 +38438,15 @@
             "type" : "integer"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishAnnouncementRequest"
+              }
+            }
+          }
+        },
         "responses" : {
           "204" : {
             "description" : "No Content"
@@ -38734,6 +38780,146 @@
                 "style" : "simple"
               }
             }
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Request"
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unauthorized"
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Not Found"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Conflict"
+          },
+          "413" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Content Too Large"
+          },
+          "415" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unsupported Media Type"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Unprocessable Content"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Too Many Requests"
+          },
+          "500" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Internal Server Error"
+          },
+          "502" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Bad Gateway"
+          },
+          "503" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorCodeResponse"
+                }
+              }
+            },
+            "description" : "Service Unavailable"
+          }
+        },
+        "tags" : [ "announcement-controller" ]
+      }
+    },
+    "/announcements/{id}/unschedule" : {
+      "post" : {
+        "operationId" : "Announcement_unschedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           },
           "400" : {
             "content" : {

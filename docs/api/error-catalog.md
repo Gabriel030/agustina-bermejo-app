@@ -561,6 +561,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `ALREADY_REGISTERED_IN_ANOTHER_EXAM_BOARD` | no | `AlreadyRegisteredInAnotherExamBoardException` | evaluation |
 | `ALREADY_REGISTERED_IN_EXAM_BOARD` | no | `AlreadyRegisteredInExamBoardException` | evaluation |
 | `ANNOUNCEMENT_ALREADY_SENT` | no | `AnnouncementAlreadySentException` | announcement |
+| `ANNOUNCEMENT_EXPIRY_IN_THE_PAST` | no | `AnnouncementExpiryInThePastException` | announcement |
 | `ANNUAL_UPFRONT_OF_PROGRAM_MUST_USE_REQUEST_ENDPOINT` | no | `AnnualUpfrontOfProgramMustUseRequestEndpointException` | billing |
 | `ANNUAL_UPFRONT_PAYMENT_ALREADY_INITIATED` | no | `AnnualUpfrontPaymentAlreadyInitiatedException` | billing |
 | `ANNUAL_UPFRONT_PAYMENT_EXPIRED` | no | `AnnualUpfrontPaymentExpiredException` | billing |
@@ -686,6 +687,7 @@ Cada excepción concreta del backend. El código sale del nombre de la clase; la
 | `DISCOUNT_OFFER_REASON_REQUIRED` | no | `DiscountOfferReasonRequiredException` | crm |
 | `DISCOUNT_OFFER_STALE` | no | `DiscountOfferStaleException` | crm |
 | `DOCUMENT_REQUIRES_PAYMENTS_UP_TO_DATE` | no | `DocumentRequiresPaymentsUpToDateException` | graduation |
+| `DRAFT_CANNOT_BE_SCHEDULED_BY_UPDATE` | no | `DraftCannotBeScheduledByUpdateException` | announcement |
 | `DRAFT_NOT_PENDING` | no | `DraftNotPendingException` | billing |
 | `DUE_DATE_BEFORE_ISSUE_DATE` | no | `DueDateBeforeIssueDateException` | billing |
 | `DUPLICATE_CHARGE` | no | `DuplicateChargeException` | billing |
@@ -1237,6 +1239,7 @@ Se asume idempotentes por contrato HTTP los PUT y DELETE. Los POST y PATCH de ab
 | POST | `/academic-offering-cycles/{id}/suspend` | `CourseSuspensionController#suspendCourseEdition` |
 | POST | `/academic-resolutions` | `AcademicResolutionController#create` |
 | POST | `/announcements/{id}/publish` | `AnnouncementController#publish` |
+| POST | `/announcements/{id}/unschedule` | `AnnouncementController#unschedule` |
 | POST | `/annual-upfront-terms/versions` | `AnnualUpfrontTermsController#publishNewTermsVersion` |
 | POST | `/approve-email-change` | `OwnerEmailChangeApprovalController#approveEmailChange` |
 | POST | `/approved-subjects-certificates/{id}/revoke` | `ApprovedSubjectsCertificateController#revoke` |

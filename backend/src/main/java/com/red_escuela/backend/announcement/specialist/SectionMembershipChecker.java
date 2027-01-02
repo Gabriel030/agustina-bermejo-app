@@ -1,5 +1,7 @@
 package com.red_escuela.backend.announcement.specialist;
 
+import com.red_escuela.backend.announcement.entity.Announcement;
+import com.red_escuela.backend.announcement.exception.AnnouncementNotFoundException;
 import com.red_escuela.backend.academicstructure.api.SectionFinder;
 import com.red_escuela.backend.academicstructure.domain.SectionKind;
 import com.red_escuela.backend.announcement.entity.SectionType;
@@ -38,6 +40,23 @@ public class SectionMembershipChecker {
         if (!scopeCovers(scope, type, sectionId)) {
             throw new NotSectionInstructorException(sectionId);
         }
+    }
+
+    public boolean isInstructorOf(SectionType type, Long sectionId) {
+        return scopeCovers(dataScopeResolver.ownScopeForCurrentUser(), type, sectionId);
+    }
+
+    public void requireDraftAccess(Announcement announcement) {
+        if (announcement.isDraft() && !isInstructorOf(announcement.getSectionType(), announcement.getSectionId())) {
+            throw new AnnouncementNotFoundException(announcement.getId());
+        }
+    }
+
+    public List<Announcement> visibleTo(SectionType type, Long sectionId, List<Announcement> announcements) {
+        if (isInstructorOf(type, sectionId)) {
+            return announcements;
+        }
+        return announcements.stream().filter(announcement -> !announcement.isDraft()).toList();
     }
 
     private static boolean scopeCovers(DataScope scope, SectionType type, Long sectionId) {

@@ -124,9 +124,22 @@ public class Announcement {
         if (this.status == AnnouncementStatus.SCHEDULED && this.sentAt != null) {
             throw new IllegalStateException("A scheduled announcement cannot have sentAt.");
         }
+        if (this.status == AnnouncementStatus.DRAFT && (this.sentAt != null || this.scheduledFor != null)) {
+            throw new IllegalStateException("A draft cannot have sentAt nor scheduledFor.");
+        }
         if (this.status == AnnouncementStatus.SCHEDULED && this.scheduledFor == null) {
             throw new IllegalStateException("A scheduled announcement must have scheduledFor.");
         }
+    }
+
+    public void unschedule() {
+        this.status = AnnouncementStatus.DRAFT;
+        this.scheduledFor = null;
+    }
+
+    public void schedule(LocalDateTime when) {
+        this.status = AnnouncementStatus.SCHEDULED;
+        this.scheduledFor = when;
     }
 
     public void markAsSent(LocalDateTime when) {
@@ -139,6 +152,14 @@ public class Announcement {
 
     public boolean isScheduled() {
         return this.status == AnnouncementStatus.SCHEDULED;
+    }
+
+    public boolean isDraft() {
+        return this.status == AnnouncementStatus.DRAFT;
+    }
+
+    public boolean isSent() {
+        return this.status == AnnouncementStatus.SENT;
     }
 
     public SectionType getSectionType() {

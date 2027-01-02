@@ -23,8 +23,9 @@ import { useSegmentosDeAudiencia } from '../hooks/useSegmentosDeAudiencia';
 import { usePreviewDeAudiencia } from '../hooks/usePreviewDeAudiencia';
 import { useAnnouncementEmailSetting } from '@/features/institution';
 import { useEditarAviso } from '../hooks/useEditarAviso';
-import { aPayload, cambiosQueMerecenAviso, desdeAviso, mensajeDeErrorDeAviso, SPEC_INICIAL, unirCambios } from '../lib/formularioDeAviso';
-import { formatearFechaHora } from '@/lib/avisos';
+import { useScheduleDraft } from '../hooks/useSendAnnouncementNow';
+import { aPayload, cambiosQueMerecenAviso, desdeAviso, mensajeDeErrorDeAviso, SPEC_INICIAL, specFromAnnouncement, unirCambios } from '../lib/formularioDeAviso';
+import { ESTADO_AVISO_LABEL, formatearFechaHora } from '@/lib/avisos';
 import { LoadErrorState } from '@/components/LoadErrorState';
 
 export function AvisoEditar() {
@@ -36,7 +37,8 @@ export function AvisoEditar() {
 
   const { data: avisos, isLoading, isError, error, refetch } = useAvisos(sectionId, tipo);
   const aviso = (avisos ?? []).find((a) => String(a.id) === avisoId);
-  const programado = aviso?.status === 'SCHEDULED';
+  const draft = aviso?.status === 'DRAFT';
+  const pending = !!aviso && aviso.status !== 'SENT';
 
   const [valores, setValores] = useState(null);
   const [spec, setSpec] = useState(SPEC_INICIAL);
@@ -46,16 +48,20 @@ export function AvisoEditar() {
   const [confirmarRenotificar, setConfirmarRenotificar] = useState(false);
   const [notificarManual, setNotificarManual] = useState(null);
 
-  if (aviso && valores === null) setValores(desdeAviso(aviso));
+  if (aviso && valores === null) {
+    setValores(desdeAviso(aviso));
+    setSpec(specFromAnnouncement(aviso.audience));
+  }
 
   const { data: segmentos, isLoading: cargandoSegmentos } = useSegmentosDeAudiencia(
-    programado ? sectionId : undefined,
+    pending ? sectionId : undefined,
     tipo,
   );
-  const { data: preview, recalculando } = usePreviewDeAudiencia(sectionId, tipo, programado ? spec : SPEC_INICIAL);
+  const { data: preview, recalculando } = usePreviewDeAudiencia(sectionId, tipo, pending ? spec : SPEC_INICIAL);
   const emailEnabled = useAnnouncementEmailSetting();
-  const { query: destinatarios, paginacion } = useRosterDeAviso(programado ? undefined : avisoId);
+  const { query: destinatarios, paginacion } = useRosterDeAviso(pending ? undefined : avisoId);
   const editarAviso = useEditarAviso(sectionId, tipo, avisoId);
+  const scheduleDraft = useScheduleDraft(sectionId, tipo);
 
   const cambios = aviso && valores ? cambiosQueMerecenAviso(desdeAviso(aviso), valores) : [];
   const notificar = notificarManual ?? cambios.length > 0;
@@ -104,40 +110,74 @@ export function AvisoEditar() {
     );
   }
 
-  const sendsNow = programado && valores.cuando === 'ahora';
+  const sendsNow = pending && valores.cuando === 'ahora';
+  const schedulesDraft = draft && valores.cuando === 'programar';
 
-  async function guardar() {
+  function saveChanges() {
+    const payload = aPayload({ valores, spec, esCurso });
+    return editarAviso.mutateAsync({
+      ...payload,
+      scheduledFor: draft ? null : payload.scheduledFor,
+      audience: pending ? payload.audience : null,
+      ...(pending ? {} : { notify: notificar }),
+    });
+  }
+
+  async function run(action) {
     setConfirmarRenotificar(false);
     try {
-      const payload = aPayload({ valores, spec, esCurso });
-      await editarAviso.mutateAsync({
-        ...payload,
-        audience: programado ? payload.audience : null,
-        ...(programado ? {} : { notify: notificar }),
-      });
-      if (sendsNow) {
-        setSendingNow(true);
-        return;
-      }
-      toast.success(notificar && !programado ? 'Aviso actualizado: les llegó la notificación del cambio' : 'Cambios guardados');
-      navigate(volverA);
+      await action();
     } catch (error) {
       toast.error(mensajeDeErrorDeAviso(error, 'No pudimos guardar los cambios. Probá de nuevo.'));
     }
   }
 
+  function leaveWith(message) {
+    toast.success(message);
+    navigate(volverA);
+  }
+
+  const saveDraft = () =>
+    run(async () => {
+      await saveChanges();
+      leaveWith('Borrador guardado');
+    });
+
+  const guardar = () =>
+    run(async () => {
+      await saveChanges();
+      if (sendsNow) {
+        setSendingNow(true);
+        return;
+      }
+      if (schedulesDraft) {
+        await scheduleDraft.mutateAsync({ announcementId: aviso.id, scheduledFor: valores.scheduledFor });
+        leaveWith('Envío programado');
+        return;
+      }
+      leaveWith(notificar && !pending ? 'Aviso actualizado: les llegó la notificación del cambio' : 'Cambios guardados');
+    });
+
+  function primaryLabel() {
+    if (draft) return schedulesDraft ? 'Programar envío' : 'Publicar aviso';
+    if (sendsNow) return 'Guardar y enviar ahora';
+    return notificar && !pending ? 'Guardar y avisar' : 'Guardar cambios';
+  }
+
+  const incomplete = !valores.title.trim() || !valores.body.trim();
+
   return (
     <PageContainer
       title="Editar aviso"
       description={
-        programado ? (
-          <StatusPill tone="warning">Programado</StatusPill>
+        pending ? (
+          <StatusPill tone={ESTADO_AVISO_LABEL[aviso.status].tone}>{ESTADO_AVISO_LABEL[aviso.status].label}</StatusPill>
         ) : (
           <StatusPill tone="success">Enviado el {formatearFechaHora(aviso.sentAt)}</StatusPill>
         )
       }
     >
-      {programado && !esCurso ? (
+      {pending && !esCurso ? (
         <SeccionDestinatarios
           segmentos={segmentos}
           cargandoSegmentos={cargandoSegmentos}
@@ -168,8 +208,8 @@ export function AvisoEditar() {
         valores={valores}
         onChange={setValores}
         mostrarHintPrivacidad={!esCurso && aviso.audienceLabel !== 'Toda la comisión'}
-        alcanzados={programado ? preview?.count ?? 0 : destinatarios.data?.total ?? 0}
-        programado={programado}
+        alcanzados={pending ? preview?.count ?? 0 : destinatarios.data?.total ?? 0}
+        programado={pending}
       >
         <div className="h-px bg-border" />
         <EnvioYCaducidad
@@ -177,9 +217,9 @@ export function AvisoEditar() {
           onAbrir={() => setEnvioAbierto(true)}
           valores={valores}
           onChange={setValores}
-          yaEnviadoEl={programado ? null : aviso.sentAt}
+          yaEnviadoEl={pending ? null : aviso.sentAt}
         />
-        {!programado && (
+        {!pending && (
           <div className="flex items-start gap-2">
             <Checkbox
               id="avisar-cambio"
@@ -199,12 +239,12 @@ export function AvisoEditar() {
           </div>
         )}
         <TiraDeConsecuencias
-          alcanzados={programado ? preview?.count ?? 0 : destinatarios.data?.total ?? 0}
+          alcanzados={pending ? preview?.count ?? 0 : destinatarios.data?.total ?? 0}
           total={preview?.totalInSection ?? destinatarios.data?.total ?? 0}
           sinCorregir={!!preview?.hasUngradedInstances}
           scheduledFor={valores.cuando === 'programar' ? valores.scheduledFor : null}
-          reNotifica={!programado && notificar}
-          sinNotificar={!programado && !notificar}
+          reNotifica={!pending && notificar}
+          sinNotificar={!pending && !notificar}
           urgent={!!valores.urgent}
           emailEnabled={emailEnabled}
         />
@@ -214,14 +254,19 @@ export function AvisoEditar() {
         <Button type="button" variant="outline" className="mr-auto" onClick={() => navigate(volverA)}>
           Cancelar
         </Button>
+        {draft && (
+          <Button type="button" variant="outline" disabled={incomplete} onClick={saveDraft}>
+            Guardar borrador
+          </Button>
+        )}
         <Button
           type="button"
           variant="primary"
-          loading={editarAviso.isPending}
-          disabled={!valores.title.trim() || !valores.body.trim()}
-          onClick={programado || !notificar ? guardar : () => setConfirmarRenotificar(true)}
+          loading={editarAviso.isPending || scheduleDraft.isPending}
+          disabled={incomplete || (schedulesDraft && !valores.scheduledFor)}
+          onClick={pending || !notificar ? guardar : () => setConfirmarRenotificar(true)}
         >
-          {sendsNow ? 'Guardar y enviar ahora' : notificar && !programado ? 'Guardar y avisar' : 'Guardar cambios'}
+          {primaryLabel()}
         </Button>
       </div>
 
@@ -246,26 +291,30 @@ export function AvisoEditar() {
 
       <RosterSegmento
         abierto={rosterAbierto}
-        titulo={programado ? preview?.label ?? aviso.audienceLabel : aviso.audienceLabel}
+        titulo={pending ? preview?.label ?? aviso.audienceLabel : aviso.audienceLabel}
         descripcion={
-          programado
+          pending
             ? `Hoy serían ${preview?.count ?? 0} alumnos; el grupo se calcula al enviarse.`
             : `Les llegó a ${destinatarios.data?.total ?? '—'} alumnos.`
         }
-        destinatarios={programado ? preview?.students : destinatarios.data?.items}
-        paginacion={programado ? undefined : paginacion}
-        segmentKey={programado ? spec.key : null}
-        isLoading={!programado && destinatarios.isLoading}
-        isError={!programado && destinatarios.isError}
+        destinatarios={pending ? preview?.students : destinatarios.data?.items}
+        paginacion={pending ? undefined : paginacion}
+        segmentKey={pending ? spec.key : null}
+        isLoading={!pending && destinatarios.isLoading}
+        isError={!pending && destinatarios.isError}
         onClose={() => setRosterAbierto(false)}
       />
       {sendingNow && (
         <SendNowDialog
-          announcement={aviso}
+          announcement={{ ...aviso, expiresAt: aPayload({ valores, spec, esCurso }).expiresAt }}
           sectionId={sectionId}
           type={tipo}
           onClose={() => setSendingNow(false)}
           onSent={() => navigate(volverA)}
+          onChangeExpiry={() => {
+            setSendingNow(false);
+            setEnvioAbierto(true);
+          }}
         />
       )}
     </PageContainer>

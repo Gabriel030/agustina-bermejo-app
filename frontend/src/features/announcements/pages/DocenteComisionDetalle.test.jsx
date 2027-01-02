@@ -43,6 +43,7 @@ function unAviso(extra = {}) {
     urgent: false,
     expiresAt: null,
     audienceLabel: 'Toda la comisión',
+    audience: { key: 'ALL', instances: [], quantifier: null, threshold: null },
     recipientCount: 25,
     readCount: 0,
     readTracked: true,
@@ -403,5 +404,63 @@ describe('DocenteComisionDetalle', () => {
     await user.click(await screen.findByText('Cambio de aula del jueves'));
 
     expect(screen.queryByRole('button', { name: 'Enviar ahora' })).not.toBeInTheDocument();
+  });
+
+  it('cancelSendKeepsAnnouncementAsDraft', async () => {
+    let unscheduled = false;
+    mockearConfig();
+    server.use(
+      http.get(`${API}/subject-sections/${SECTION_ID}/announcements`, () =>
+        HttpResponse.json([
+          unAviso(
+            unscheduled
+              ? { status: 'DRAFT', sentAt: null }
+              : { status: 'SCHEDULED', sentAt: null, scheduledFor: '2099-01-04T10:00:00' },
+          ),
+        ]),
+      ),
+      http.post(`${API}/announcements/10/unschedule`, () => {
+        unscheduled = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle: Cambio de aula del jueves' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar envío' }));
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancelar envío' }));
+
+    expect(await screen.findByRole('button', { name: 'Publicar aviso' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cancelar envío' })).not.toBeInTheDocument();
+  });
+
+  it('draftFilterShowsOnlyDrafts', async () => {
+    mockearConfig();
+    mockearAvisos([unAviso(), unAviso({ id: 11, title: 'Apunte sin terminar', status: 'DRAFT', sentAt: null })]);
+    const user = userEvent.setup();
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+
+    await screen.findByText('Cambio de aula del jueves');
+    await user.click(screen.getByRole('button', { name: 'Borradores' }));
+
+    expect(screen.getByText('Apunte sin terminar')).toBeInTheDocument();
+    expect(screen.queryByText('Cambio de aula del jueves')).not.toBeInTheDocument();
+  });
+
+  it('publishingDraftWithPastExpiryAsksForNewDate', async () => {
+    mockearConfig();
+    mockearAvisos([unAviso({ status: 'DRAFT', sentAt: null, expiresAt: '2020-03-01' })]);
+    server.use(http.get(`${API}/announcements/10/publish-preview`, () => HttpResponse.json({ recipientCount: 25 })));
+    const user = userEvent.setup();
+    montar(`/docente/mis-comisiones/${SECTION_ID}?tab=avisos`);
+
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle: Cambio de aula del jueves' }));
+    await user.click(screen.getByRole('button', { name: 'Publicar aviso' }));
+    const dialog = await screen.findByRole('dialog');
+
+    expect(within(dialog).getByText(/Elegí otra fecha de vencimiento/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Cambiar fecha' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Publicar aviso' })).not.toBeInTheDocument();
   });
 });

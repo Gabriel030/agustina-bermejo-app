@@ -28,10 +28,18 @@ public class DataScopeResolver {
         return resolve(SecurityContextHolder.getContext().getAuthentication(), accessAllPermission);
     }
 
+    public DataScope ownScopeForCurrentUser() {
+        return ownScope(SecurityContextHolder.getContext().getAuthentication());
+    }
+
     public DataScope resolve(Authentication authentication, String accessAllPermission) {
         if (permissionGate.allows(authentication, accessAllPermission)) {
             return DataScope.unrestrictedScope();
         }
+        return ownScope(authentication);
+    }
+
+    private DataScope ownScope(Authentication authentication) {
         if (authentication == null || authentication instanceof AnonymousAuthenticationToken) {
             return DataScope.limitedTo(DataScopeLinks.none());
         }

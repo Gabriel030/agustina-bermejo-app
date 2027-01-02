@@ -52,7 +52,8 @@ public class StaffSectionAnnouncementReader {
         return listForCourseSection(sectionId);
     }
 
-    private StaffAnnouncementListing withReadCounts(List<Announcement> announcements) {
+    private StaffAnnouncementListing withReadCounts(List<Announcement> all) {
+        List<Announcement> announcements = all.stream().filter(announcement -> !announcement.isDraft()).toList();
         return new StaffAnnouncementListing(announcements,
                 readCounter.countsOf(announcements.stream().map(Announcement::getId).toList()));
     }

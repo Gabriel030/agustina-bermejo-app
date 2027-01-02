@@ -1,5 +1,6 @@
 package com.red_escuela.backend.announcement.usecase.broadcast;
 
+import java.time.LocalDateTime;
 import com.red_escuela.backend.shared.time.ApplicationTime;
 import com.red_escuela.backend.shared.UseCase;
 import com.red_escuela.backend.announcement.specialist.PublishAnnouncementTransaction;
@@ -19,7 +20,12 @@ public class PublishAnnouncementService implements PublishAnnouncementUseCase {
     }
 
     @Override
-    public void publish(Long announcementId) {
-        publishAnnouncementTransaction.publish(announcementId, ApplicationTime.now());
+    public void publish(Long announcementId, LocalDateTime scheduledFor) {
+        publishAnnouncementTransaction.publish(announcementId, scheduledFor, ApplicationTime.now());
+    }
+
+    @Override
+    public void unschedule(Long announcementId) {
+        publishAnnouncementTransaction.unschedule(announcementId, ApplicationTime.now());
     }
 }

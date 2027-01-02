@@ -11,14 +11,33 @@ export function usePublishPreview(announcementId) {
   });
 }
 
-export function useSendAnnouncementNow(sectionId, type) {
+function useAnnouncementTransition(sectionId, type, request) {
   const queryClient = useQueryClient();
   const base = rutaDeSeccion(type);
   return useMutation({
-    mutationFn: (announcementId) => apiFetch(`/announcements/${announcementId}/publish`, { method: 'POST' }),
-    onSettled: (_data, _error, announcementId) => {
+    mutationFn: request,
+    onSettled: (_data, _error, variables) => {
+      const announcementId = variables?.announcementId ?? variables;
       queryClient.invalidateQueries({ queryKey: [base, sectionId, 'announcements'] });
       queryClient.invalidateQueries({ queryKey: ['announcements', announcementId, 'recipients'] });
     },
   });
+}
+
+export function useSendAnnouncementNow(sectionId, type) {
+  return useAnnouncementTransition(sectionId, type, (announcementId) =>
+    apiFetch(`/announcements/${announcementId}/publish`, { method: 'POST' }),
+  );
+}
+
+export function useScheduleDraft(sectionId, type) {
+  return useAnnouncementTransition(sectionId, type, ({ announcementId, scheduledFor }) =>
+    apiFetch(`/announcements/${announcementId}/publish`, { method: 'POST', body: JSON.stringify({ scheduledFor }) }),
+  );
+}
+
+export function useUnscheduleAnnouncement(sectionId, type) {
+  return useAnnouncementTransition(sectionId, type, (announcementId) =>
+    apiFetch(`/announcements/${announcementId}/unschedule`, { method: 'POST' }),
+  );
 }

@@ -18,6 +18,16 @@ import { DetalleDeAviso } from './DetalleDeAviso';
 import { RosterSegmento } from './RosterSegmento';
 import { useRosterDeAviso } from '../hooks/useAvisos';
 import { SendNowDialog } from './SendNowDialog';
+import { UnscheduleDialog } from './UnscheduleDialog';
+import { KpiFilterChip } from '@/components/KpiFilterChip';
+import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+
+const FILTERS = [
+  { id: 'ALL', label: 'Todos', empty: 'No hay avisos' },
+  { id: 'SENT', label: 'Enviados', empty: 'No hay avisos enviados' },
+  { id: 'SCHEDULED', label: 'Programados', empty: 'No hay avisos programados' },
+  { id: 'DRAFT', label: 'Borradores', empty: 'No hay borradores' },
+];
 
 function SiluetaDeTabla() {
   return (
@@ -33,6 +43,8 @@ function SiluetaDeTabla() {
 export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLectura, onNuevoAviso, onEditar, onEliminar, eliminando, sectionId, type }) {
   const [aEliminar, setAEliminar] = useState(null);
   const [toSend, setToSend] = useState(null);
+  const [toUnschedule, setToUnschedule] = useState(null);
+  const [filter, setFilter] = useState('ALL');
   const [verDestinatariosDe, setVerDestinatariosDe] = useState(null);
   const columnas = useMemo(() => columnasDeAvisos({ onVerDestinatarios: setVerDestinatariosDe }), []);
 
@@ -76,6 +88,8 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
     );
   }
 
+  const visible = filter === 'ALL' ? lista : lista.filter((aviso) => aviso.status === filter);
+
   async function confirmarEliminacion() {
     await onEliminar(aEliminar);
     setAEliminar(null);
@@ -83,17 +97,22 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
   return (
     <>
+      <KpiSegmentedGroup label="Estado del aviso">
+        {FILTERS.map(({ id, label }) => (
+          <KpiFilterChip key={id} variant="segmented" label={label} pressed={filter === id} onClick={() => setFilter(id)} />
+        ))}
+      </KpiSegmentedGroup>
       <Card className="overflow-hidden p-0">
         <div className="px-4 pt-3 text-size-12 text-ink-faint">Todos los horarios en UTC−3</div>
         <DataTable
           compact
           columns={columnas}
-          data={lista}
+          data={visible}
           getRowId={(aviso) => String(aviso.id)}
           minWidth={980}
           expandLabel={(aviso) => `Ver detalle: ${aviso.title}`}
           expandOnRowClick
-          emptyState={<EmptyState icon={Megaphone} title="Todavía no publicaste avisos en esta comisión" />}
+          emptyState={<EmptyState icon={Megaphone} title={FILTERS.find(({ id }) => id === filter).empty} />}
           renderExpanded={(row) => (
             <DetalleDeAviso
               aviso={row.original}
@@ -101,6 +120,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
               onEditar={onEditar}
               onEliminar={setAEliminar}
               onSendNow={setToSend}
+              onUnschedule={setToUnschedule}
               onVerDestinatarios={setVerDestinatariosDe}
             />
           )}
@@ -109,14 +129,31 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 
       <RosterDeAvisoEnviado aviso={verDestinatariosDe} onClose={() => setVerDestinatariosDe(null)} />
 
-      {toSend && <SendNowDialog announcement={toSend} sectionId={sectionId} type={type} onClose={() => setToSend(null)} />}
+      {toSend && (
+        <SendNowDialog
+          announcement={toSend}
+          sectionId={sectionId}
+          type={type}
+          onClose={() => setToSend(null)}
+          onChangeExpiry={() => onEditar(toSend)}
+        />
+      )}
+
+      {toUnschedule && (
+        <UnscheduleDialog
+          announcement={toUnschedule}
+          sectionId={sectionId}
+          type={type}
+          onClose={() => setToUnschedule(null)}
+        />
+      )}
 
       <Dialog open={!!aEliminar} onOpenChange={(abierto) => !abierto && setAEliminar(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Eliminar “{aEliminar?.title}”</DialogTitle>
             <DialogDescription>
-              {aEliminar?.status === 'SCHEDULED'
+              {aEliminar?.status !== 'SENT'
                 ? 'Todavía no se envió, así que no les va a quedar ningún rastro a tus alumnos.'
                 : 'El aviso desaparece de Novedades y de la campana de quienes todavía no lo leyeron.'}
             </DialogDescription>
@@ -138,7 +175,7 @@ export function TablaAvisos({ avisos, isLoading, isError, onReintentar, soloLect
 function RosterDeAvisoEnviado({ aviso, onClose }) {
   const { query, paginacion } = useRosterDeAviso(aviso?.id);
   const { data: destinatarios, isLoading, isError } = query;
-  const programado = aviso?.status === 'SCHEDULED';
+  const programado = !!aviso && aviso.status !== 'SENT';
 
   return (
     <RosterSegmento

@@ -37,6 +37,7 @@ public class DeleteAnnouncementTransaction {
                 .orElseThrow(() -> new AnnouncementNotFoundException(announcementId));
 
         sectionMembership.requireCurrentInstructorOf(announcement.getSectionType(), announcement.getSectionId());
+        sectionMembership.requireDraftAccess(announcement);
 
         recipientRepository.deleteByAnnouncementId(announcementId);
         announcementRepository.delete(announcement);
