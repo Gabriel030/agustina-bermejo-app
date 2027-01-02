@@ -130,33 +130,33 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
         });
     }
 
-    private record AdmissionCharges(Long prepaid, Long taught, Long untaught) {
+    private record AdmissionCharges(Long prepaid, Long paidTaught, Long taught, Long untaught) {
     }
 
     private AdmissionCharges admissionCharges(Edition edition, Long studentId) {
         Long accountId = newAccountId(studentId, Currency.ARS);
         Long courseId = edition.course().getId();
         Long prepaid = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 8), 3);
-        payAccount(accountId, "240000.00", LocalDate.of(2027, 4, 5));
+        Long paidTaught = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 4), 1);
+        payAccount(accountId, "320000.00", LocalDate.of(2027, 4, 5));
         Long taught = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 5), 1);
         Long untaught = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 6), 1);
-        return new AdmissionCharges(prepaid, taught, untaught);
+        return new AdmissionCharges(prepaid, paidTaught, taught, untaught);
     }
 
     private void assertSettlesAdmissionCharges(Edition edition, AdmissionCharges charges) throws Exception {
         preview(edition, "DIRECTOR").andExpect(status().isOk())
-                .andExpect(jsonPath("$.installmentsToCancel").value(1))
-                .andExpect(jsonPath("$.amountToCancel.amount").value(80000.00))
+                .andExpect(jsonPath("$.installmentsToCancel").value(2))
+                .andExpect(jsonPath("$.amountToCancel.amount").value(160000.00))
                 .andExpect(jsonPath("$.studentsWithCredit").value(1))
-                .andExpect(jsonPath("$.amountToCredit.amount").value(240000.00));
+                .andExpect(jsonPath("$.amountToCredit.amount").value(320000.00));
 
         suspend(edition, "DIRECTOR").andExpect(status().isOk());
 
         assertThat(paymentStatusOf(charges.untaught())).isEqualTo("CANCELLED");
-        assertThat(paymentStatusOf(charges.taught())).isNotEqualTo("CANCELLED");
-        assertThat(creditNoteCountOf(charges.taught())).isZero();
-        assertThat(jdbc.queryForObject("select free_credit_amount from credit_note where invoice_id = ?", BigDecimal.class, charges.prepaid()))
-                .isEqualByComparingTo("240000.00");
+        assertThat(paymentStatusOf(charges.taught())).isEqualTo("CANCELLED");
+        assertThat(jdbc.queryForObject("select sum(free_credit_amount) from credit_note where invoice_id in (?, ?)", BigDecimal.class,
+                charges.prepaid(), charges.paidTaught())).isEqualByComparingTo("320000.00");
     }
 
     private ResultActions preview(Edition edition, String role) throws Exception {
@@ -252,7 +252,7 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
         });
         Long studentId = reserved.getStudent().getId();
         AdmissionCharges charges = admissionCharges(edition, studentId);
-        admissionApplication(edition, studentId, reserved, List.of(charges.prepaid(), charges.taught(), charges.untaught()));
+        admissionApplication(edition, studentId, reserved, List.of(charges.prepaid(), charges.paidTaught(), charges.taught(), charges.untaught()));
 
         assertSettlesAdmissionCharges(edition, charges);
 
@@ -268,7 +268,7 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
         Edition edition = approvedEdition();
         Long studentId = newStudentId();
         AdmissionCharges charges = admissionCharges(edition, studentId);
-        Long applicationId = admissionApplication(edition, studentId, null, List.of(charges.prepaid(), charges.taught(), charges.untaught()));
+        Long applicationId = admissionApplication(edition, studentId, null, List.of(charges.prepaid(), charges.paidTaught(), charges.taught(), charges.untaught()));
 
         assertSettlesAdmissionCharges(edition, charges);
 

@@ -43,6 +43,10 @@ public class SuspendedCourseSettlement {
     private static final String DRAFT_DISCARD_REASON = "Curso suspendido: período que no se dicta";
     private static final String FEE_CANCELLATION_JUSTIFICATION = "Curso suspendido: la matrícula de un año que no empezó no se cobra";
     private static final String CREDIT_JUSTIFICATION = "Curso suspendido: ";
+    private static final YearMonth NOTHING_CONSUMED = YearMonth.of(1970, 1);
+
+    private record StudentCharges(List<Invoice> invoices, YearMonth consumedUpTo) {
+    }
 
     private final WithdrawalInvoiceAccess invoiceAccess;
     private final BillingOperationPipeline pipeline;
@@ -77,20 +81,22 @@ public class SuspendedCourseSettlement {
         Money toCancel = Money.zero(Currency.ARS);
         Money toCredit = Money.zero(Currency.ARS);
         Set<Long> creditedAccounts = new LinkedHashSet<>();
-        for (List<Invoice> invoices : findInvoicesByStudent(courseEnrollmentIds, admissionInvoiceIds)) {
+        for (StudentCharges charges : findChargesByStudent(courseEnrollmentIds, admissionInvoiceIds, lastDictatedMonth)) {
+            List<Invoice> invoices = charges.invoices();
+            YearMonth consumedUpTo = charges.consumedUpTo();
             Set<Long> pending = findPendingRequests(invoices);
-            WithdrawalCancellationPlan plan = planOf(invoices, pending, lastDictatedMonth, suspendedOn);
+            WithdrawalCancellationPlan plan = planOf(invoices, pending, consumedUpTo, suspendedOn);
             Set<Long> cancellable = new LinkedHashSet<>(plan.automaticInvoiceIds());
             plan.requestItems().forEach(item -> cancellable.add(item.invoiceId()));
             for (Invoice invoice : invoices) {
                 if (cancellable.contains(invoice.getId())) {
                     cancelled++;
                     toCancel = toCancel.plus(sumOf(invoice, plan.automaticInvoiceIds().contains(invoice.getId())
-                            ? invoice.getLines() : laterInstallmentLines(invoice, lastDictatedMonth)));
-                } else if (isBlocking(invoice, pending, lastDictatedMonth)) {
+                            ? invoice.getLines() : laterInstallmentLines(invoice, consumedUpTo)));
+                } else if (isBlocking(invoice, pending, consumedUpTo)) {
                     blocked++;
-                } else if (isCreditable(invoice, lastDictatedMonth)) {
-                    toCredit = toCredit.plus(sumOf(invoice, laterInstallmentLines(invoice, lastDictatedMonth)));
+                } else if (isCreditable(invoice, consumedUpTo)) {
+                    toCredit = toCredit.plus(sumOf(invoice, laterInstallmentLines(invoice, consumedUpTo)));
                     creditedAccounts.add(invoice.getStudentCurrentAccountId());
                 }
             }
@@ -105,14 +111,17 @@ public class SuspendedCourseSettlement {
         Stream.concat(courseEnrollmentIds.stream().flatMap(id -> invoiceAccess.findAccountIdsOfEnrollment(null, id).stream()),
                         findUnlinkedInvoices(admissionInvoiceIds).stream().map(Invoice::getStudentCurrentAccountId))
                 .distinct().sorted().forEach(accountService::lockStudentCurrentAccount);
-        findInvoicesByStudent(courseEnrollmentIds, admissionInvoiceIds).forEach(invoices -> settleInvoices(invoices, lastDictatedMonth, suspendedOn, reason));
+        findChargesByStudent(courseEnrollmentIds, admissionInvoiceIds, lastDictatedMonth)
+                .forEach(charges -> settleInvoices(charges.invoices(), charges.consumedUpTo(), suspendedOn, reason));
     }
 
-    private List<List<Invoice>> findInvoicesByStudent(List<Long> courseEnrollmentIds, List<Long> admissionInvoiceIds) {
-        Stream<List<Invoice>> linked = courseEnrollmentIds.stream().map(id -> invoiceAccess.findInvoicesOfEnrollment(null, id));
-        Stream<List<Invoice>> unlinked = findUnlinkedInvoices(admissionInvoiceIds).stream()
+    private List<StudentCharges> findChargesByStudent(List<Long> courseEnrollmentIds, List<Long> admissionInvoiceIds, YearMonth lastDictatedMonth) {
+        Stream<StudentCharges> linked = courseEnrollmentIds.stream()
+                .map(id -> new StudentCharges(invoiceAccess.findInvoicesOfEnrollment(null, id), lastDictatedMonth));
+        Stream<StudentCharges> unlinked = findUnlinkedInvoices(admissionInvoiceIds).stream()
                 .collect(Collectors.groupingBy(Invoice::getStudentCurrentAccountId, LinkedHashMap::new, Collectors.toList()))
-                .values().stream();
+                .values().stream()
+                .map(invoices -> new StudentCharges(invoices, NOTHING_CONSUMED));
         return Stream.concat(linked, unlinked).toList();
     }
 
