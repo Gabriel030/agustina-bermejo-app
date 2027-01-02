@@ -1498,7 +1498,6 @@ where enrollment.status not in ('WAITLISTED', 'WAITLIST_EXPIRED')
                     and version.status in ('SCHEDULED', 'EFFECTIVE', 'SUPERSEDED')
                     and version.effective_from <= current_date)
 order by enrollment.id;
-
 \endif
 
 select :current_version < 801 as run_block \gset
@@ -1519,10 +1518,14 @@ select :current_version < 806 as run_block \gset
 
 \endif
 
+select :current_version < 807 as run_block \gset
+\if :run_block
+\echo [V807] Crea tablas nuevas vacias para el contenido web de los cursos: no hay filas previas que puedan hacer fallar la migracion.
+\endif
+
 select :current_version < 808 as run_block \gset
 \if :run_block
 \echo [V808] Solo amplia el CHECK de credit_note.reason: no hay filas previas que puedan hacer fallar la migracion.
-
 \endif
 
 \echo [V470] Franjas de aula solapadas (misma aula, mismo dia y hora, periodos de termino que se pisan, ambas de comisiones ACTIVE); V470 ABORTA al crear el EXCLUDE si hay filas (corregir antes: mover una franja a otra aula u horario o desactivar la comision; no se borran datos):

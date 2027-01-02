@@ -766,6 +766,17 @@ export const handlers = [
   http.get(`${API}/courses/:id`, ({ params }) =>
     HttpResponse.json({ id: Number(params.id), name: 'Curso de prueba', durationMonths: 3, registrationOpen: true, full: false }),
   ),
+  http.get(`${API}/courses/:courseId/web-content`, () => HttpResponse.json({
+    tagline: null,
+    slug: null,
+    featured: false,
+    showSeats: false,
+    howItIsStudied: null,
+    practicePlaces: null,
+    planNote: null,
+    faqs: [],
+    sections: ['HOW_IT_IS_STUDIED', 'STUDY_PLAN', 'CERTIFICATE_AND_OUTCOMES', 'FAQ'].map((key) => ({ key, visible: true })),
+  })),
   http.get(`${API}/courses/:id/pricing`, ({ params }) => HttpResponse.json({ courseId: Number(params.id), cuotaMensual: { amount: '8000.00', currency: 'ARS' } })),
   http.get(`${API}/courses/:id/subjects`, () => HttpResponse.json([])),
   http.get(`${API}/me/program-enrollment-applications`, () => HttpResponse.json([])),
