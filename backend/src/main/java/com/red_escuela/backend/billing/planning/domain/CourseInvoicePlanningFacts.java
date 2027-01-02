@@ -11,33 +11,25 @@ import java.util.function.Predicate;
 public record CourseInvoicePlanningFacts(Long enrollmentId, YearMonth month, LocalDate today, boolean enrolled, boolean suspendedOrWithdrawn,
                                 boolean hasPaymentPlan, PaymentPlanCadence cadence, YearMonth upfrontFrom, Integer upfrontScopeMonths,
                                 Predicate<YearMonth> termContains, Integer durationMonths, Set<YearMonth> issuedPeriods, long issuedInTerm,
-                                int recurringFeeDueDays, LocalDate issueDate, YearMonth unbilledSinceAdmission) {
+                                int recurringFeeDueDays, LocalDate issueDate) {
 
     public CourseInvoicePlanningFacts(Long enrollmentId, YearMonth month, LocalDate today, boolean enrolled, boolean suspendedOrWithdrawn,
                                       boolean hasPaymentPlan, PaymentPlanCadence cadence, YearMonth upfrontFrom, Integer upfrontScopeMonths,
                                       Predicate<YearMonth> termContains, Integer durationMonths, Set<YearMonth> issuedPeriods, long issuedInTerm,
                                       int recurringFeeDueDays) {
         this(enrollmentId, month, today, enrolled, suspendedOrWithdrawn, hasPaymentPlan, cadence, upfrontFrom, upfrontScopeMonths, termContains,
-                durationMonths, issuedPeriods, issuedInTerm, recurringFeeDueDays, today, null);
-    }
-
-    public CourseInvoicePlanningFacts(Long enrollmentId, YearMonth month, LocalDate today, boolean enrolled, boolean suspendedOrWithdrawn,
-                                      boolean hasPaymentPlan, PaymentPlanCadence cadence, YearMonth upfrontFrom, Integer upfrontScopeMonths,
-                                      Predicate<YearMonth> termContains, Integer durationMonths, Set<YearMonth> issuedPeriods, long issuedInTerm,
-                                      int recurringFeeDueDays, LocalDate issueDate) {
-        this(enrollmentId, month, today, enrolled, suspendedOrWithdrawn, hasPaymentPlan, cadence, upfrontFrom, upfrontScopeMonths, termContains,
-                durationMonths, issuedPeriods, issuedInTerm, recurringFeeDueDays, issueDate, null);
+                durationMonths, issuedPeriods, issuedInTerm, recurringFeeDueDays, today);
     }
 
     public CourseInvoicePlanningFacts forMonth(YearMonth targetMonth, LocalDate targetToday, LocalDate targetIssueDate) {
         return new CourseInvoicePlanningFacts(enrollmentId, targetMonth, targetToday, enrolled, suspendedOrWithdrawn, hasPaymentPlan, cadence, upfrontFrom,
-                upfrontScopeMonths, termContains, durationMonths, issuedPeriods, issuedInTerm, recurringFeeDueDays, targetIssueDate, unbilledSinceAdmission);
+                upfrontScopeMonths, termContains, durationMonths, issuedPeriods, issuedInTerm, recurringFeeDueDays, targetIssueDate);
     }
 
     public CourseInvoicePlanningFacts withIssuedPeriods(Set<YearMonth> additionalPeriods) {
         Set<YearMonth> merged = new HashSet<>(issuedPeriods);
         long added = additionalPeriods.stream().filter(period -> merged.add(period)).count();
         return new CourseInvoicePlanningFacts(enrollmentId, month, today, enrolled, suspendedOrWithdrawn, hasPaymentPlan, cadence, upfrontFrom,
-                upfrontScopeMonths, termContains, durationMonths, merged, issuedInTerm + added, recurringFeeDueDays, issueDate, unbilledSinceAdmission);
+                upfrontScopeMonths, termContains, durationMonths, merged, issuedInTerm + added, recurringFeeDueDays, issueDate);
     }
 }
