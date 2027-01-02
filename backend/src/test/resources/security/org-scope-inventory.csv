@@ -75,7 +75,7 @@ GET /me,identity,person,LINK
 GET /me/attendance-change-requests,academic,student,LINK
 GET /me/bank-transfer-receipts,billing,payment,LINK
 GET /me/course-enrollment-applications,academic,enrollment,LINK
-GET /me/course-enrollment-preview,academic,enrollment,LINK
+GET /me/course-enrollment-preview,academic+billing,enrollment+payment,LINK
 GET /me/course-enrollments,academic,enrollment,LINK
 GET /me/course-enrollments/{id},academic,student+enrollment+section,LINK
 GET /me/course-enrollments/{id}/invoices,academic+billing,enrollment+payment,LINK
@@ -222,7 +222,7 @@ GET /students/cohort-codes,academic,student,ROLE
 GET /students/export,academic,student,ROLE
 GET /students/{id},academic,student,ROLE
 GET /students/{id}/billing-overview,academic+billing,student+enrollment+payment,ROLE
-GET /students/{id}/course-enrollment-preview,academic,enrollment,ROLE
+GET /students/{id}/course-enrollment-preview,academic+billing,student+enrollment+payment,ROLE
 GET /students/{id}/course-enrollments,academic,student+enrollment,ROLE
 GET /students/{id}/documents,academic,student,ROLE
 GET /students/{id}/passkeys,academic+identity,person+student,ROLE
