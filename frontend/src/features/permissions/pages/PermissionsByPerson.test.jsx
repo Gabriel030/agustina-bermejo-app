@@ -155,7 +155,7 @@ describe('PermissionsPage by person tab', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
 
     expect(await within(dialog).findByRole('group', { name: 'Roles' })).toBeInTheDocument();
-    expect(within(dialog).queryByRole('group', { name: 'Permisos' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('group', { name: 'Rol al ingresar' })).toBeInTheDocument();
     expect(within(dialog).getByText(/elegir con qué rol entrar/)).toBeInTheDocument();
     await user.type(within(dialog).getByLabelText('Motivo del cambio (obligatorio)'), VALID_REASON);
     await user.click(within(dialog).getByRole('button', { name: 'Confirmar cambio' }));
@@ -164,6 +164,50 @@ describe('PermissionsPage by person tab', () => {
     await vi.waitFor(() => expect(first).toHaveLength(1));
     expect([...first[0].roles].sort()).toEqual(['ADMINISTRATIVO', 'PRECEPTOR']);
     expect(second[0].split(',').sort()).toEqual(['ADMINISTRATIVO', 'PRECEPTOR']);
+  });
+
+  function serveImpactByRoles() {
+    const comparisons = [];
+    server.use(
+      http.get(`${API}/staff/role-change-impact`, ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        const fromRoles = params.get('fromRoles').split(',');
+        const toRoles = params.get('toRoles').split(',');
+        comparisons.push(`${fromRoles.join()}>${toRoles.join()}`);
+        const unchanged = fromRoles.join() === toRoles.join();
+        return HttpResponse.json(staffRoleChangeImpact({ fromRoles, toRoles, ...(unchanged && { gainedPermissions: [], lostPermissions: [] }) }));
+      }),
+    );
+    return comparisons;
+  }
+
+  it('comparesTheEntryRoleBeforeAndAfterWhenAHigherRoleIsAdded', async () => {
+    const user = userEvent.setup();
+    const comparisons = serveImpactByRoles();
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await user.click(within(dialog).getByRole('switch', { name: 'Administrativo' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+
+    const entry = await within(dialog).findByRole('group', { name: 'Rol al ingresar' });
+    expect(entry).toHaveTextContent(/Preceptor.*Administrativo.*Cambia/);
+    expect(within(dialog).getByRole('group', { name: 'Permisos' })).toHaveTextContent('+1 / −1');
+    expect(within(dialog).getByText('Gana 1 permiso')).toBeInTheDocument();
+    expect(comparisons).toContain('PRECEPTOR>ADMINISTRATIVO');
+  });
+
+  it('reportsNoPermissionDifferenceWhenTheEntryRoleStaysTheSame', async () => {
+    const user = userEvent.setup();
+    serveStaff([staffMember({ roles: ['ADMINISTRATIVO'] })]);
+    serveImpactByRoles();
+    renderWithProviders(<PermissionsPage />);
+    const dialog = await openRoleChange(user);
+    await user.click(within(dialog).getByRole('switch', { name: 'Preceptor' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar' }));
+
+    const permissions = await within(dialog).findByRole('group', { name: 'Permisos' });
+    expect(permissions).toHaveTextContent('Sin diferencia');
+    expect(within(dialog).queryByText(/Gana \d/)).not.toBeInTheDocument();
   });
 
   it('locks the roles the actor cannot assign and keeps them selected', async () => {

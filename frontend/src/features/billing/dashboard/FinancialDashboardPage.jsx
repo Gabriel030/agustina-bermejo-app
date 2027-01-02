@@ -28,6 +28,8 @@ import { SnapshotDonutPanel } from './SnapshotDonutPanel';
 import { ProjectionTab } from './projection/ProjectionTab';
 import { useCan } from '@/hooks/useCan';
 import { useActiveRole } from '@/hooks/useActiveRole';
+import { useMyPermissions } from '@/hooks/useMyPermissions';
+import { isScreenGranted } from '@/routes/permissionGating';
 
 const ALL_TYPES = 'ALL';
 const INVOICE_TYPE_OPTIONS = [
@@ -173,7 +175,9 @@ function DebtorsSection() {
 export function FinancialDashboardPage() {
   const dashboard = useFinancialDashboard();
   const readsDebtors = useCan('billing.read_debtors');
-  const inDirectorArea = useActiveRole().roleBase === 'director';
+  const { roleBase } = useActiveRole();
+  const { permissionCodes } = useMyPermissions();
+  const linksSchoolYears = isScreenGranted(roleBase, 'financiero/anios-lectivos', permissionCodes);
   const [range, setRange] = useState(DEFAULT_RANGE);
   const [invoiceType, setInvoiceType] = useState(ALL_TYPES);
   const [scope, setScope] = useState(ALL_SCOPE);
@@ -303,7 +307,7 @@ export function FinancialDashboardPage() {
 
       {readsDebtors && <DebtorsSection />}
 
-      {inDirectorArea && (
+      {linksSchoolYears && (
         <Link to="/financiero/anios-lectivos" className="text-sm font-semibold text-primary hover:underline">
           Configurar el cobro de los años lectivos por carrera
         </Link>

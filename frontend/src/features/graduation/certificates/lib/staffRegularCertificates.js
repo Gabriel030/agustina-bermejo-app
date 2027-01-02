@@ -10,7 +10,7 @@ export function certificateStatusOf(status) {
   return CERTIFICATE_STATUS[status] ?? { label: status, tone: 'neutral' };
 }
 
-export function studentSectionPath(role, studentId, view) {
+export function studentSectionPath(studentId, view) {
   const suffix = view ? `?view=${view}` : '';
   return `/alumnos/${studentId}${suffix}`;
 }

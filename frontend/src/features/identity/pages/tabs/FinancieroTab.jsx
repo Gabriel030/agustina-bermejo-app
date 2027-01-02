@@ -325,13 +325,13 @@ export function FinancieroTab({ studentId, student, puedeHabilitar = false, role
   if (billingMode === 'OFF') {
     return (
       <div className="flex flex-col gap-4">
-        <MirrorExternalPayerCard studentId={studentId} roleBase={roleBase} />
+        <MirrorExternalPayerCard studentId={studentId} />
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-6">
-      <MirrorExternalPayerCard studentId={studentId} roleBase={roleBase} />
+      <MirrorExternalPayerCard studentId={studentId} />
       <StudentBillingRecipientSection studentId={studentId} student={student} />
       <EnrollmentFinance studentId={studentId} roleBase={roleBase} />
       <DebtBlockExceptionsPanel studentId={studentId} />

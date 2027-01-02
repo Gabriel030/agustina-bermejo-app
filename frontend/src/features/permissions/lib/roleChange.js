@@ -24,25 +24,37 @@ export function peopleByRole(people) {
   return byRole;
 }
 
-export function buildRoleChangeRows({ fromRoles, toRoles, impact, grid, labelOf = roleLabel }) {
-  if (fromRoles.length > 1 || toRoles.length > 1) {
-    return [{ key: 'role', label: 'Roles', today: staffRolesLabel(fromRoles, labelOf), next: staffRolesLabel(toRoles, labelOf), difference: 'Cambia' }];
-  }
-  const granted = grantedByRole(grid);
+export function entryRole(roles, catalog) {
+  const order = new Map((catalog ?? []).map((role) => [role.code, role.displayOrder]));
+  const rank = (role) => order.get(role) ?? Number.MAX_SAFE_INTEGER;
+  return [...roles].sort((left, right) => rank(left) - rank(right))[0];
+}
+
+function permissionCountRow({ role, impact, grid }) {
   const gained = impact.gainedPermissions.length;
   const lost = impact.lostPermissions.length;
-  const currentCount = granted.get(fromRoles[0])?.size;
+  const currentCount = grantedByRole(grid).get(role)?.size;
   const hasCurrentCount = currentCount !== undefined;
   const unchanged = gained === 0 && lost === 0;
+  return {
+    key: 'permissions',
+    label: 'Permisos',
+    today: hasCurrentCount ? pluralize(currentCount, 'permiso', 'permisos') : null,
+    next: hasCurrentCount ? pluralize(currentCount - lost + gained, 'permiso', 'permisos') : null,
+    difference: unchanged ? 'Sin diferencia' : `+${gained} / −${lost}`,
+    unchanged,
+  };
+}
+
+export function buildRoleChangeRows({ fromRoles, toRoles, entryFrom, entryTo, impact, grid, labelOf = roleLabel }) {
+  const permissions = permissionCountRow({ role: entryFrom, impact, grid });
+  if (fromRoles.length === 1 && toRoles.length === 1) {
+    return [{ key: 'role', label: 'Rol', today: labelOf(entryFrom), next: labelOf(entryTo), difference: 'Cambia' }, permissions];
+  }
+  const sameEntry = entryFrom === entryTo;
   return [
-    { key: 'role', label: 'Rol', today: staffRolesLabel(fromRoles, labelOf), next: labelOf(toRoles[0]), difference: 'Cambia' },
-    {
-      key: 'permissions',
-      label: 'Permisos',
-      today: hasCurrentCount ? pluralize(currentCount, 'permiso', 'permisos') : null,
-      next: hasCurrentCount ? pluralize(currentCount - lost + gained, 'permiso', 'permisos') : null,
-      difference: unchanged ? 'Sin diferencia' : `+${gained} / −${lost}`,
-      unchanged,
-    },
+    { key: 'role', label: 'Roles', today: staffRolesLabel(fromRoles, labelOf), next: staffRolesLabel(toRoles, labelOf), difference: 'Cambia' },
+    { key: 'entryRole', label: 'Rol al ingresar', today: labelOf(entryFrom), next: labelOf(entryTo), difference: sameEntry ? 'Sin diferencia' : 'Cambia', unchanged: sameEntry },
+    permissions,
   ];
 }
