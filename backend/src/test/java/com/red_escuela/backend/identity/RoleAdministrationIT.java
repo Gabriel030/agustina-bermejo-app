@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.util.List;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -148,6 +149,33 @@ class RoleAdministrationIT extends AbstractIntegrationTest {
             jdbc.update("delete from role_permission where role = 'ADMINISTRATIVO' and permission_id = (select id from permission where code = 'identity.change_staff_role')");
             removeAssignedStaff();
         }
+    }
+
+    @Test
+    void newStaffTeachingRoleIsListedAssignableThroughRoleManagesAndGetsAnInstructorProfile() throws Exception {
+        createRole("Itest Dictante", ",\"teaches\":true")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.staff").value(true))
+                .andExpect(jsonPath("$.teaches").value(true));
+
+        createStaffAs("ADMINISTRATIVO", "ITEST_DICTANTE")
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ROLE_NOT_ASSIGNABLE_BY_ACTOR"));
+
+        jdbc.update("""
+                insert into role_manages (actor_role_id, target_role_id, can_assign)
+                select a.id, t.id, true from role a cross join role t where a.name = 'ADMINISTRATIVO' and t.name = 'ITEST_DICTANTE'
+                """);
+        createStaffAs("ADMINISTRATIVO", "ITEST_DICTANTE").andExpect(status().isCreated());
+
+        assertThat(count("select count(*) from instructor i join person p on p.id = i.person_id where p.email = 'role-admin@test.local'"))
+                .isEqualTo(1);
+        asDirector(get("/staff"), "")
+                .andExpect(jsonPath("$[?(@.email=='role-admin@test.local')]", hasSize(1)));
+        asDirector(get("/staff?role=ITEST_DICTANTE"), "")
+                .andExpect(jsonPath("$[?(@.email=='role-admin@test.local')]", hasSize(1)));
+        asDirector(get("/instructors"), "")
+                .andExpect(jsonPath("$[?(@.name=='Rol Prueba')]", hasSize(1)));
     }
 
     private ResultActions createStaffAs(String actorRole, String targetRole) throws Exception {

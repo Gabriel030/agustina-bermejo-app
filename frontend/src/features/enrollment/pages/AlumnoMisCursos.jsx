@@ -9,6 +9,8 @@ import { Skeleton } from '@/components/Skeleton';
 import { StatusPill } from '@/components/StatusPill';
 import { KpiFilterChip } from '@/components/KpiFilterChip';
 import { KpiSegmentedGroup } from '@/components/KpiSegmentedGroup';
+import { formatDate } from '@/lib/billing';
+import { formatSeatHoldDeadline, isCourseSeatHeld } from '@/lib/courseSeatHold';
 import { Button } from '@/components/ui/button';
 import { useMisCursos } from '@/features/enrollment/hooks/useStudentEnrollment';
 import {
@@ -23,9 +25,16 @@ function formatEnrollmentDate(value) {
   return value ? new Date(value).toLocaleDateString('es-AR') : null;
 }
 
+function describeCourseDates({ startDate, endDate }) {
+  if (startDate && endDate) return `Cursada del ${formatDate(startDate)} al ${formatDate(endDate)}`;
+  if (startDate) return `Cursada desde el ${formatDate(startDate)}`;
+  return endDate ? `Cursada hasta el ${formatDate(endDate)}` : null;
+}
+
 function CourseCard({ enrollment }) {
   const { label, tone } = describeCourseEnrollmentStatus(enrollment.status);
   const enrolledOn = formatEnrollmentDate(enrollment.enrollmentDate);
+  const courseDates = describeCourseDates(enrollment);
 
   return (
     <Link
@@ -41,6 +50,12 @@ function CourseCard({ enrollment }) {
       </div>
       <div>
         <div className="font-heading text-size-15 font-semibold text-ink">{enrollment.courseName}</div>
+        {courseDates && <div className="mt-0.5 text-size-12 text-ink-faint">{courseDates}</div>}
+        {isCourseSeatHeld(enrollment) && (
+          <div className="mt-0.5 text-size-12 font-semibold text-ink">
+            Pagá antes del {formatSeatHoldDeadline(enrollment.paymentDueAt)}
+          </div>
+        )}
         {enrolledOn && <div className="mt-0.5 text-size-12 text-ink-faint">Inscripto el {enrolledOn}</div>}
       </div>
       {enrollment.progressPercent != null && <ProgressBar label="Progreso" value={enrollment.progressPercent} />}

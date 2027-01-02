@@ -18850,6 +18850,10 @@
           "courseName" : {
             "type" : "string"
           },
+          "endDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "enrollmentDate" : {
             "format" : "date-time",
             "type" : "string"
@@ -18872,6 +18876,10 @@
               "type" : "null"
             } ]
           },
+          "startDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
           "status" : {
             "type" : "string"
           },
@@ -18880,7 +18888,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "completionDate", "courseId", "courseName", "enrollmentDate", "id", "progressPercent", "status", "studentId" ],
+        "required" : [ "completionDate", "courseId", "courseName", "endDate", "enrollmentDate", "id", "progressPercent", "startDate", "status", "studentId" ],
         "type" : "object"
       },
       "MyCourseSectionEnrollmentResponse" : {
