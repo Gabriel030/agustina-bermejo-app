@@ -93,6 +93,16 @@ public class ProgramEnrollmentApplication {
         return true;
     }
 
+    public boolean reopenIfExpired(Long admissionInvoiceId) {
+        if (status != ProgramEnrollmentApplicationStatus.EXPIRED) {
+            return false;
+        }
+        this.status = ProgramEnrollmentApplicationStatus.APPROVED;
+        this.expiredAt = null;
+        this.admissionInvoiceId = admissionInvoiceId;
+        return true;
+    }
+
     public void markEnrollmentFailureNotified() {
         this.enrollmentFailureNotifiedAt = ApplicationTime.now();
     }

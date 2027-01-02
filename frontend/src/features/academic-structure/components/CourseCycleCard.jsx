@@ -27,6 +27,7 @@ const CYCLE_STATUS = {
   APPROVED: { label: 'Aprobado', tone: 'success' },
   REJECTED: { label: 'Rechazado', tone: 'danger' },
   CLOSED: { label: 'Cerrado', tone: 'neutral' },
+  SUSPENDED: { label: 'Suspendido', tone: 'danger' },
 };
 const DAY_LABELS = {
   MONDAY: 'Lunes', TUESDAY: 'Martes', WEDNESDAY: 'Miércoles',
@@ -139,7 +140,7 @@ export function CourseCycleCard({ courseId, cycleId, locked }) {
   const lockProps = lockPropsFor(locked);
   const [editing, setEditing] = useState(false);
   const canOpenCourse = useCanDoAction('openCourse');
-  const canEdit = !!cycle && cycle.status !== 'CLOSED' && canOpenCourse;
+  const canEdit = !!cycle && !['CLOSED', 'SUSPENDED'].includes(cycle.status) && canOpenCourse;
 
   if (editing && cycle && !locked) {
     return <CourseEditionEditor cycle={cycle} onClose={() => setEditing(false)} />;

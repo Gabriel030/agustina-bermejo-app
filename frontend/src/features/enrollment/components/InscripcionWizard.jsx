@@ -53,6 +53,13 @@ const CAMPOS_DATOS = {
 
 const TOO_LONG = 'Máximo 255 caracteres';
 
+const monthName = new Intl.DateTimeFormat('es-AR', { month: 'long', timeZone: 'UTC' });
+const monthList = new Intl.ListFormat('es-AR', { type: 'conjunction' });
+
+function listMonths(periods) {
+  return monthList.format(periods.map((period) => monthName.format(new Date(`${period}-01T00:00:00Z`))));
+}
+
 const datosSchema = z
   .object({
     email: z.string().trim().min(1, 'Ingresá tu email').email('El email no es válido').max(255, TOO_LONG),
@@ -629,6 +636,11 @@ export function InscripcionWizard({ tipo, target, cohorts, pricing, volverA, cur
 
       {state.paso === 'pago' && (
         <Card className="flex flex-col gap-4 p-5">
+          {billingEnabled && tipo === 'curso' && chargedMonths > 1 && !sinLugar && (
+            <Notice tone="warning" title="El curso ya empezó.">
+              Para entrar hoy pagás {listMonths(admissionPreview.data.installmentPeriods)} juntos: {formatMoney(lateEntryTotal)}.
+            </Notice>
+          )}
           {billingEnabled && (
             <div className="rounded-card bg-muted px-4 py-3">
               <div className="text-size-12 text-ink-faint">Monto a pagar</div>

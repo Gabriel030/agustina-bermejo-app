@@ -127,6 +127,29 @@ class CreateLatePaymentSettingsServiceTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @Tag("D-065")
+    void theRuleThatBlocksNewEnrollmentsCanBeChangedAndIsKeptWhenOmitted() {
+        authenticateAs(persistPerson("director.block1." + System.nanoTime()));
+        Percentage rate = Percentage.ofPoints(new BigDecimal("0.20"));
+
+        ConfigurationVersion off = createLatePaymentSettingsUseCase.create(
+                new CreateLatePaymentSettingsRequest(5, rate, 30, 2, LocalDate.now(), null, false));
+        assertThat(blocksNewEnrollments(off)).isFalse();
+
+        ConfigurationVersion omitted = createLatePaymentSettingsUseCase.create(
+                new CreateLatePaymentSettingsRequest(6, rate, 30, 2, LocalDate.now().plusDays(1)));
+        assertThat(blocksNewEnrollments(omitted)).isFalse();
+
+        ConfigurationVersion on = createLatePaymentSettingsUseCase.create(
+                new CreateLatePaymentSettingsRequest(6, rate, 30, 2, LocalDate.now().plusDays(2), null, true));
+        assertThat(blocksNewEnrollments(on)).isTrue();
+    }
+
+    private boolean blocksNewEnrollments(ConfigurationVersion version) {
+        return ((LatePaymentTerms) version.values()).blockNewEnrollmentsWhenOverdue();
+    }
+
+    @Test
     @Tag("D-561")
     void lateFeeChargingCanBeTurnedOnAndOffThroughTheSettings() {
         authenticateAs(persistPerson("director.flag1." + System.nanoTime()));
