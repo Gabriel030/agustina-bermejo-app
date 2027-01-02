@@ -314,4 +314,39 @@ describe('ClosureListPage', () => {
     expect(await screen.findByText('No pudimos cargar los cierres de comisión')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
   });
+
+  it('filtersByCommissionInstructorAndStudentRangeFromTheColumnHeaders', async () => {
+    const requests = mockClosureList(server, () => closureListPage(threeItems(), { totalElements: 25 }));
+    renderList('/cierres-de-comision?page=3');
+    await screen.findByRole('button', { name: 'Para cerrar 1' });
+
+    await userEvent.click(await screen.findByRole('button', { name: /Filtrar por comisión/ }));
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Buscar en comisión' }), 'etica');
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ commission: 'etica', page: '0' }));
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por docente/ }));
+    await userEvent.type(await screen.findByRole('searchbox', { name: 'Buscar en docente' }), 'staib');
+    await waitFor(() => expect(requests.at(-1)).toMatchObject({ commission: 'etica', instructor: 'staib' }));
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.click(screen.getByRole('button', { name: /Filtrar por alumnos/ }));
+    await userEvent.type(await screen.findByRole('spinbutton', { name: 'alumnos: desde' }), '10');
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'alumnos: hasta' }), '40');
+
+    await waitFor(() =>
+      expect(requests.at(-1)).toMatchObject({ commission: 'etica', instructor: 'staib', minStudents: '10', maxStudents: '40' }),
+    );
+    expect(screen.getByTestId('location')).toHaveTextContent('commission=etica&instructor=staib&minStudents=10&maxStudents=40');
+  });
+
+  it('clearsTheColumnFiltersReadFromTheUrlAndDropsInvalidStudentCounts', async () => {
+    const requests = mockClosureList(server, (params) => closureListPage(params.has('commission') ? [] : threeItems()));
+    renderList('/cierres-de-comision?commission=nada&instructor=nadie&minStudents=2&maxStudents=abc');
+
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Limpiar filtros' })).at(-1));
+
+    expect(requests[0]).toEqual({ commission: 'nada', instructor: 'nadie', minStudents: '2', page: '0', size: '10' });
+    await waitFor(() => expect(requests.at(-1)).toEqual({ page: '0', size: '10' }));
+  });
 });

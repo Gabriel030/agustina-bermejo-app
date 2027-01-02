@@ -16,8 +16,10 @@ import {
   CLOSURE_LIST_STATUS,
   CLOSURE_SORT_BY_COLUMN,
   CLOSURE_STATUS_FILTER_OPTIONS,
+  CLOSURE_TEXT_FILTERS,
   closureColumnOfSort,
   closureSheetPath,
+  closureStudentCount,
 } from '../lib/closureList';
 
 const PAGE_DESCRIPTION = 'Notas finales de cada comisión: revisalas y aprobá el cierre.';
@@ -29,6 +31,10 @@ function readFilters(searchParams) {
     status: status in CLOSURE_LIST_STATUS ? status : null,
     termId: searchParams.get('termId') ?? '',
     q: searchParams.get('q') ?? '',
+    commission: searchParams.get('commission') ?? '',
+    instructor: searchParams.get('instructor') ?? '',
+    minStudents: closureStudentCount(searchParams.get('minStudents')),
+    maxStudents: closureStudentCount(searchParams.get('maxStudents')),
     sort: Object.values(CLOSURE_SORT_BY_COLUMN).includes(searchParams.get('sort')) ? searchParams.get('sort') : null,
     descending: searchParams.get('descending') === 'true',
     page: Number.isInteger(page) && page > 0 ? page : 1,
@@ -40,6 +46,10 @@ function writeFilters(filters) {
   if (filters.status) params.set('status', filters.status);
   if (filters.termId) params.set('termId', filters.termId);
   if (filters.q) params.set('q', filters.q);
+  if (filters.commission) params.set('commission', filters.commission);
+  if (filters.instructor) params.set('instructor', filters.instructor);
+  if (filters.minStudents) params.set('minStudents', filters.minStudents);
+  if (filters.maxStudents) params.set('maxStudents', filters.maxStudents);
   if (filters.sort) {
     params.set('sort', filters.sort);
     if (filters.descending) params.set('descending', 'true');
@@ -81,15 +91,31 @@ export function ClosureListPage({ role }) {
   const columnFilters = [
     ...(filters.termId ? [{ id: 'term', value: [filters.termId] }] : []),
     ...(filters.status ? [{ id: 'status', value: [filters.status] }] : []),
+    ...Object.entries(CLOSURE_TEXT_FILTERS)
+      .filter(([, key]) => filters[key])
+      .map(([id, key]) => ({ id, value: filters[key] })),
+    ...(filters.minStudents || filters.maxStudents
+      ? [{ id: 'students', value: { from: filters.minStudents, to: filters.maxStudents } }]
+      : []),
   ];
-  const hasFilters = Boolean(filters.status || filters.termId || filters.q);
+  const activeFilters = columnFilters.length + (filters.q ? 1 : 0);
+  const hasFilters = activeFilters > 0;
 
   const changeColumnFilters = (next) => {
     const term = next.find((filter) => filter.id === 'term');
     const status = next.find((filter) => filter.id === 'status');
-    update({ termId: term?.value[0] ?? '', status: status?.value[0] ?? null });
+    const students = next.find((filter) => filter.id === 'students');
+    const texts = Object.entries(CLOSURE_TEXT_FILTERS).map(([id, key]) => [key, next.find((filter) => filter.id === id)?.value ?? '']);
+    update({
+      termId: term?.value[0] ?? '',
+      status: status?.value[0] ?? null,
+      ...Object.fromEntries(texts),
+      minStudents: closureStudentCount(students?.value.from),
+      maxStudents: closureStudentCount(students?.value.to),
+    });
   };
-  const clearFilters = () => update({ status: null, termId: '', q: '' });
+  const clearFilters = () =>
+    update({ status: null, termId: '', q: '', commission: '', instructor: '', minStudents: '', maxStudents: '' });
   const sorting = filters.sort ? [{ id: closureColumnOfSort(filters.sort), desc: filters.descending }] : [];
   const changeSorting = (next) =>
     update(next.length ? { sort: CLOSURE_SORT_BY_COLUMN[next[0].id], descending: next[0].desc } : { sort: null, descending: false });
@@ -140,7 +166,7 @@ export function ClosureListPage({ role }) {
           onSearchChange={(text) => update({ q: text.trim() })}
           searchLabel="Buscar comisiones"
           searchPlaceholder="Buscar por comisión o docente"
-          activeFilters={[filters.status, filters.termId, filters.q].filter(Boolean).length}
+          activeFilters={activeFilters}
           onClearFilters={clearFilters}
         />
         <DataTable
