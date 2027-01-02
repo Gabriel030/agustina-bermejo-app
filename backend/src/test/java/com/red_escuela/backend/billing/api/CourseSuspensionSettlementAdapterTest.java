@@ -22,8 +22,8 @@ class CourseSuspensionSettlementAdapterTest {
 
     @Test
     void withBillingOffNoMoneyIsPreviewedOrTouched() {
-        CourseSuspensionMoney money = adapter.previewSettlement(List.of(1L), YearMonth.of(2027, 5), LocalDate.of(2027, 5, 10));
-        adapter.settleSuspendedCourse(List.of(1L), YearMonth.of(2027, 5), LocalDate.of(2027, 5, 10), "Sin docente");
+        CourseSuspensionMoney money = adapter.previewSettlement(List.of(1L), List.of(2L), YearMonth.of(2027, 5), LocalDate.of(2027, 5, 10));
+        adapter.settleSuspendedCourse(List.of(1L), List.of(2L), YearMonth.of(2027, 5), LocalDate.of(2027, 5, 10), "Sin docente");
 
         assertThat(money).isEqualTo(CourseSuspensionMoney.withoutBilling());
         verifyNoInteractions(settlement);

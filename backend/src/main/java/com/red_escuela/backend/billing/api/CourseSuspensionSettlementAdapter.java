@@ -22,16 +22,16 @@ public class CourseSuspensionSettlementAdapter implements CourseSuspensionBillin
     }
 
     @Override
-    public CourseSuspensionMoney previewSettlement(List<Long> courseEnrollmentIds, YearMonth lastDictatedMonth, LocalDate suspendedOn) {
+    public CourseSuspensionMoney previewSettlement(List<Long> courseEnrollmentIds, List<Long> admissionInvoiceIds, YearMonth lastDictatedMonth, LocalDate suspendedOn) {
         return billingMode.currentMode().isEnabled()
-                ? settlement.previewSettlement(courseEnrollmentIds, lastDictatedMonth, suspendedOn)
+                ? settlement.previewSettlement(courseEnrollmentIds, admissionInvoiceIds, lastDictatedMonth, suspendedOn)
                 : CourseSuspensionMoney.withoutBilling();
     }
 
     @Override
-    public void settleSuspendedCourse(List<Long> courseEnrollmentIds, YearMonth lastDictatedMonth, LocalDate suspendedOn, String reason) {
+    public void settleSuspendedCourse(List<Long> courseEnrollmentIds, List<Long> admissionInvoiceIds, YearMonth lastDictatedMonth, LocalDate suspendedOn, String reason) {
         if (billingMode.currentMode().isEnabled()) {
-            settlement.settle(courseEnrollmentIds, lastDictatedMonth, suspendedOn, reason);
+            settlement.settle(courseEnrollmentIds, admissionInvoiceIds, lastDictatedMonth, suspendedOn, reason);
         }
     }
 }

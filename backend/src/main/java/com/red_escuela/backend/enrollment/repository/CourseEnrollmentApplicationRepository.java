@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
+import com.red_escuela.backend.enrollment.entity.EnrollmentStatus;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +31,9 @@ public interface CourseEnrollmentApplicationRepository extends JpaRepository<Cou
 
     @Query("select a from CourseEnrollmentApplication a where a.courseEnrollment.id = :courseEnrollmentId and a.cancelledAt is null order by a.id desc")
     List<CourseEnrollmentApplication> findActiveByCourseEnrollmentId(@Param("courseEnrollmentId") Long courseEnrollmentId);
+
+    @Query("select a from CourseEnrollmentApplication a left join a.courseEnrollment e where a.academicOfferingCycleId = :editionId and a.cancelledAt is null and (e is null or e.status in :statuses) order by a.id")
+    List<CourseEnrollmentApplication> findActiveByEditionIdAndStatusIn(@Param("editionId") Long editionId, @Param("statuses") Collection<EnrollmentStatus> statuses);
 
     List<CourseEnrollmentApplication> findByStudentIdOrderByIdDesc(Long studentId);
 

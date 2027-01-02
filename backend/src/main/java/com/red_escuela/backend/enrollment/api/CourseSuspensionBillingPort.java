@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface CourseSuspensionBillingPort {
 
-    CourseSuspensionMoney previewSettlement(List<Long> courseEnrollmentIds, YearMonth lastDictatedMonth, LocalDate suspendedOn);
+    CourseSuspensionMoney previewSettlement(List<Long> courseEnrollmentIds, List<Long> admissionInvoiceIds, YearMonth lastDictatedMonth, LocalDate suspendedOn);
 
-    void settleSuspendedCourse(List<Long> courseEnrollmentIds, YearMonth lastDictatedMonth, LocalDate suspendedOn, String reason);
+    void settleSuspendedCourse(List<Long> courseEnrollmentIds, List<Long> admissionInvoiceIds, YearMonth lastDictatedMonth, LocalDate suspendedOn, String reason);
 }

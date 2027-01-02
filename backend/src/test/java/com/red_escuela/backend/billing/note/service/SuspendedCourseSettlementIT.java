@@ -29,6 +29,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.red_escuela.backend.enrollment.entity.CourseEnrollmentApplication;
+import com.red_escuela.backend.enrollment.repository.CourseEnrollmentApplicationRepository;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -52,6 +55,8 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
     private EntityManager entityManager;
     @Autowired
     private CourseEnrollmentRepository courseEnrollmentRepository;
+    @Autowired
+    private CourseEnrollmentApplicationRepository applicationRepository;
 
     private record Edition(Course course, Long cycleId) {
     }
@@ -89,16 +94,20 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
     }
 
     private Long installmentsInvoice(CourseEnrollment enrollment, Long accountId, YearMonth from, int months) {
-        Long studentId = enrollment.getStudent().getId();
-        Long priceVersionId = priceVersions.computeIfAbsent(enrollment.courseId(), this::newMonthlyPriceVersion);
+        return installmentsInvoice(enrollment.getStudent().getId(), enrollment.courseId(), enrollment.getId(), accountId, from, months);
+    }
+
+    private Long installmentsInvoice(Long studentId, Long courseId, Long courseEnrollmentId, Long accountId, YearMonth from, int months) {
+        Long priceVersionId = priceVersions.computeIfAbsent(courseId, this::newMonthlyPriceVersion);
+        String chargeKeyPrefix = courseEnrollmentId == null ? "ADM:" + studentId + ":" + courseId : "CE:" + courseEnrollmentId;
         return inTransaction(() -> {
             Person person = studentRepository.findById(studentId).orElseThrow().getPerson();
             StudentSnapshot snapshot = new StudentSnapshot(person.getName() + " " + person.getLastname(), person.getDni(), "Calle 1");
             InvoiceDraftHeader header = new InvoiceDraftHeader(accountId, Currency.ARS, InvoiceDocumentType.INVOICE, InvoiceType.ANNUAL_UPFRONT,
                     InvoiceIssuingReason.MONTHLY_RUN, null);
             List<InvoiceLineDraft> lines = IntStream.range(0, months).mapToObj(from::plusMonths)
-                    .map(period -> new InvoiceLineDraft(FeeType.MONTHLY_INSTALLMENT, "Cuota " + period, period, null, enrollment.getId(), null, null,
-                            priceVersionId, "CE:" + enrollment.getId() + ":" + period, ars("80000.00")))
+                    .map(period -> new InvoiceLineDraft(FeeType.MONTHLY_INSTALLMENT, "Cuota " + period, period, null, courseEnrollmentId, null, null,
+                            priceVersionId, chargeKeyPrefix + ":" + period, ars("80000.00")))
                     .toList();
             Invoice draft = InvoiceFactory.createAnnualUpfrontInvoiceDraft(header, lines, Map.of(), ACTOR);
             draft.issueInvoice(numberGenerator.nextInvoiceNumber(InvoiceDocumentType.INVOICE), LocalDate.of(2027, 4, 1), LocalDate.of(2027, 6, 10), snapshot, ACTOR);
@@ -106,6 +115,48 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
             service.recordInvoiceIssuedDebit(service.lockStudentCurrentAccount(accountId), saved, LocalDate.of(2027, 4, 1));
             return saved.getId();
         });
+    }
+
+    private Long admissionApplication(Edition edition, Long studentId, CourseEnrollment reservation, List<Long> invoiceIds) {
+        return inTransaction(() -> {
+            CourseEnrollmentApplication application = new CourseEnrollmentApplication();
+            application.setStudent(studentRepository.findById(studentId).orElseThrow());
+            application.setCourse(edition.course());
+            application.setAcademicOfferingCycleId(edition.cycleId());
+            application.setCourseEnrollment(reservation);
+            application.getAdmissionInvoiceIds().addAll(invoiceIds);
+            application.setInvoiceId(invoiceIds.getLast());
+            return applicationRepository.save(application).getId();
+        });
+    }
+
+    private record AdmissionCharges(Long prepaid, Long taught, Long untaught) {
+    }
+
+    private AdmissionCharges admissionCharges(Edition edition, Long studentId) {
+        Long accountId = newAccountId(studentId, Currency.ARS);
+        Long courseId = edition.course().getId();
+        Long prepaid = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 8), 3);
+        payAccount(accountId, "240000.00", LocalDate.of(2027, 4, 5));
+        Long taught = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 5), 1);
+        Long untaught = installmentsInvoice(studentId, courseId, null, accountId, YearMonth.of(2027, 6), 1);
+        return new AdmissionCharges(prepaid, taught, untaught);
+    }
+
+    private void assertSettlesAdmissionCharges(Edition edition, AdmissionCharges charges) throws Exception {
+        preview(edition, "DIRECTOR").andExpect(status().isOk())
+                .andExpect(jsonPath("$.installmentsToCancel").value(1))
+                .andExpect(jsonPath("$.amountToCancel.amount").value(80000.00))
+                .andExpect(jsonPath("$.studentsWithCredit").value(1))
+                .andExpect(jsonPath("$.amountToCredit.amount").value(240000.00));
+
+        suspend(edition, "DIRECTOR").andExpect(status().isOk());
+
+        assertThat(paymentStatusOf(charges.untaught())).isEqualTo("CANCELLED");
+        assertThat(paymentStatusOf(charges.taught())).isNotEqualTo("CANCELLED");
+        assertThat(creditNoteCountOf(charges.taught())).isZero();
+        assertThat(jdbc.queryForObject("select free_credit_amount from credit_note where invoice_id = ?", BigDecimal.class, charges.prepaid()))
+                .isEqualByComparingTo("240000.00");
     }
 
     private ResultActions preview(Edition edition, String role) throws Exception {
@@ -186,6 +237,44 @@ class SuspendedCourseSettlementIT extends AbstractInvoiceCancellationIT {
 
         assertThat(cycleStatusOf(edition)).isEqualTo("APPROVED");
         assertThat(enrollmentStatusOf(enrolled)).isEqualTo("ENROLLED");
+    }
+
+    @Test
+    @Tag("D-142")
+    void suspensionSettlesInvoicesOfReservedSeatThatAreNotLinkedToTheEnrollmentYet() throws Exception {
+        MutableClock.INSTANCE.setDate(SUSPENSION_DAY);
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        Edition edition = approvedEdition();
+        CourseEnrollment reserved = enroll(edition, EnrollmentStatus.WAITLISTED);
+        inTransaction(() -> {
+            courseEnrollmentRepository.findById(reserved.getId()).orElseThrow().holdSeatUntil(SUSPENSION_DAY.plusDays(2).atStartOfDay());
+            return null;
+        });
+        Long studentId = reserved.getStudent().getId();
+        AdmissionCharges charges = admissionCharges(edition, studentId);
+        admissionApplication(edition, studentId, reserved, List.of(charges.prepaid(), charges.taught(), charges.untaught()));
+
+        assertSettlesAdmissionCharges(edition, charges);
+
+        assertThat(enrollmentStatusOf(reserved)).isEqualTo("WITHDRAWN");
+        invariants.assertAllBillingInvariantsHold();
+    }
+
+    @Test
+    @Tag("D-142")
+    void suspensionSettlesInvoicesOfSelfServiceApplicationWithoutEnrollment() throws Exception {
+        MutableClock.INSTANCE.setDate(SUSPENSION_DAY);
+        BillingInvariantChecker invariants = BillingInvariantChecker.startingNow(jdbc);
+        Edition edition = approvedEdition();
+        Long studentId = newStudentId();
+        AdmissionCharges charges = admissionCharges(edition, studentId);
+        Long applicationId = admissionApplication(edition, studentId, null, List.of(charges.prepaid(), charges.taught(), charges.untaught()));
+
+        assertSettlesAdmissionCharges(edition, charges);
+
+        assertThat(jdbc.queryForObject("select cancelled_at is not null from course_enrollment_application where id = ?", Boolean.class, applicationId))
+                .isTrue();
+        invariants.assertAllBillingInvariantsHold();
     }
 
     @Test
