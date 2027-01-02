@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.util.Optional;
 
 @Service
@@ -47,7 +46,9 @@ public class CourseAdmissionPreviewService {
         return switch (preview.outcome()) {
             case CHARGEABLE -> new CourseAdmissionPreviewResponse(existingCourseId,
                     billingMode.currentMode() == BillingMode.FULL && !preview.amount().isZero(), preview.amount(),
-                    preview.installmentPeriods().stream().map(YearMonth::toString).toList());
+                    preview.installments().stream().map(charge -> charge.period().toString()).toList(),
+                    preview.installments().stream().map(CourseAdmissionPreviewResponse.Installment::from).toList(),
+                    preview.remainingInstallments().stream().map(CourseAdmissionPreviewResponse.Installment::from).toList());
             case ALREADY_CHARGED -> throw new CourseAdmissionAlreadyChargedException(studentId, existingCourseId);
             case REJECTED -> throw new CourseAdmissionChargeRejectedException(preview.denials());
         };

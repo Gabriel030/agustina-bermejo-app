@@ -63,6 +63,14 @@ describe('AlumnoMisCursos', () => {
     expect(screen.getByText('Cursada hasta el 15/07/2027')).toBeInTheDocument();
   });
 
+  it('shows until when a held course seat can be paid', async () => {
+    respondWith([enrollment({ status: 'WAITLISTED', paymentDueAt: '2026-11-08T12:00:00' })]);
+
+    renderWithProviders(<AlumnoMisCursos />);
+
+    expect(await screen.findByText('Pagá antes del 08/11/2026 a las 12:00')).toBeInTheDocument();
+  });
+
   it('links each course card to its detail page', async () => {
     respondWith([enrollment({ id: 42 })]);
 

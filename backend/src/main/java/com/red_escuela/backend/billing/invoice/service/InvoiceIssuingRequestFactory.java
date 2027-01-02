@@ -55,6 +55,16 @@ public final class InvoiceIssuingRequestFactory {
         return Stream.iterate(first, period -> !period.isAfter(last), period -> period.plusMonths(1)).toList();
     }
 
+    public static List<YearMonth> courseInstallmentPeriods(LocalDate courseStart, LocalDate today, Integer durationMonths) {
+        List<YearMonth> admissionPeriods = courseAdmissionPeriods(courseStart, today, durationMonths);
+        if (durationMonths == null) {
+            return admissionPeriods;
+        }
+        YearMonth first = admissionPeriods.getFirst();
+        YearMonth last = first.plusMonths(durationMonths - 1L);
+        return Stream.iterate(first, period -> !period.isAfter(last), period -> period.plusMonths(1)).toList();
+    }
+
     public static InvoiceIssuingRequest createProgramEnrollmentRequest(ProgramEnrollmentBilling enrollment, PaymentPlanSelection selection, PlannedInvoice planned,
                                                                        InvoiceIssuingReason reason) {
         return new InvoiceIssuingRequest(enrollment.studentId(), enrollment.id(), null, enrollment.programId(), null,

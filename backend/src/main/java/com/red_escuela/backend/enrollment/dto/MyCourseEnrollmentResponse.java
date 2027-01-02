@@ -14,7 +14,8 @@ public record MyCourseEnrollmentResponse(
         Long id, Long studentId, Long courseId, String courseName, String status,
         LocalDateTime enrollmentDate, @Schema(nullable = true) LocalDateTime completionDate, @Schema(nullable = true) Percentage progressPercent,
         @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) Long academicOfferingCycleId,
-        @Schema(nullable = true) LocalDate startDate, @Schema(nullable = true) LocalDate endDate) {
+        @Schema(nullable = true) LocalDate startDate, @Schema(nullable = true) LocalDate endDate,
+        @Schema(nullable = true, requiredMode = Schema.RequiredMode.NOT_REQUIRED) LocalDateTime paymentDueAt) {
 
     public static MyCourseEnrollmentResponse from(CourseEnrollment courseEnrollment, Optional<Percentage> progress,
                                                   Optional<CourseEditionDatesView> editionDates) {
@@ -23,6 +24,6 @@ public record MyCourseEnrollmentResponse(
                 base.id(), base.studentId(), base.courseId(), base.courseName(), base.status(),
                 base.enrollmentDate(), base.completionDate(), progress.orElse(null), base.academicOfferingCycleId(),
                 editionDates.map(CourseEditionDatesView::startDate).orElse(null),
-                editionDates.map(CourseEditionDatesView::endDate).orElse(null));
+                editionDates.map(CourseEditionDatesView::endDate).orElse(null), base.paymentDueAt());
     }
 }
