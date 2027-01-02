@@ -24,6 +24,11 @@ public class AdmissionInvoiceReceiptFinder {
         return latest != null && latest.isApproved();
     }
 
+    public boolean isLatestReceiptPendingReview(Long admissionInvoiceId) {
+        AdmissionReceiptView latest = findLatestReceiptByAdmissionInvoiceId(admissionInvoiceId);
+        return latest != null && "PENDING_REVIEW".equals(latest.status());
+    }
+
     public boolean isLatestReceiptPendingReviewOrApproved(Long admissionInvoiceId) {
         AdmissionReceiptView latest = findLatestReceiptByAdmissionInvoiceId(admissionInvoiceId);
         return latest != null && ("PENDING_REVIEW".equals(latest.status()) || latest.isApproved());

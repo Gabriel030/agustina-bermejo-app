@@ -278,6 +278,47 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
         assertThat(rowProcessor.reportCourseEnrollmentIssuance(held.getId(), YearMonth.from(nextMonth), nextMonth).issuedInvoiceIds()).isEmpty();
     }
 
+    private Long submitTransferFor(Student student, Long invoiceId) {
+        CourseTransferReceiptForm form = transferReceiptOf(15000);
+        return receiptSubmissionPort.submitReceiptCoveringCourseAdmission(signedInAs(student), invoiceId, form.file(), List.of(),
+                form.declaredAmount(), form.transferDate(), form.operationNumber(), form.originAccount(), form.holderName(), form.bankName(),
+                newIdempotencyKey());
+    }
+
+    @Test
+    void anExpiredSeatIsNotReleasedWhileAPaymentIsUnderReview() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        CourseEnrollment held = enrollByStaff(student, persistStartedCourse(6, 1));
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        submitTransferFor(student, invoiceIds.getFirst());
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
+        assertThat(columnOf(invoiceIds, "payment_status")).doesNotContain("CANCELLED");
+    }
+
+    @Test
+    void aTransferApprovedForLessThanTheInstallmentStaysAsCreditWhenTheSeatExpires() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        CourseEnrollment held = enrollByStaff(student, persistStartedCourse(6, 1));
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        Long receiptId = submitTransferFor(student, invoiceIds.getFirst());
+        approvePaymentReceiptUseCase.approve(receiptId, persistAdministrative().getId(),
+                new PaymentVerification(ars(BigDecimal.valueOf(10000)), null, "Transferencia por un monto menor"));
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
+        assertThat(columnOf(invoiceIds, "payment_status")).containsOnly("CANCELLED");
+        assertThat(jdbc.queryForObject("select unallocated_credit_amount from student_current_account where id = (select student_current_account_id from invoice where id = ?)",
+                BigDecimal.class, invoiceIds.getFirst())).isEqualByComparingTo("10000");
+    }
+
     @Test
     void anUnpaidSeatIsReleasedAfterSeventyTwoHoursAndTheNextWaitlistedStudentGetsAHeldSeat() {
         MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
@@ -300,5 +341,33 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
         assertThat(reload(waiting).getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(reload(waiting).getSeatHeldUntil()).isNotNull();
         assertThat(heldInvoicesOf(reload(waiting))).hasSize(3);
+    }
+
+    private void assertReleasedWithCredit(CourseEnrollment held, List<Long> invoiceIds) {
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
+        assertThat(columnOf(invoiceIds, "payment_status")).containsExactly("PAID", "CANCELLED", "CANCELLED");
+        assertThat(jdbc.queryForObject("select free_credit_amount from credit_note where invoice_id = ? and reason = 'COURSE_SEAT_RELEASED'",
+                BigDecimal.class, invoiceIds.getFirst())).isEqualByComparingTo("15000");
+    }
+
+    @Test
+    void anExpiredSeatWithSomeMonthsPaidKeepsThemAsCreditAndChargesThemAgainOnReentry() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        LateCourse course = persistStartedCourse(6, 1);
+        Person admin = persistAdministrative();
+        CourseEnrollment held = enrollByStaff(student, course);
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        payInCash(student, admin, invoiceIds.getFirst());
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertReleasedWithCredit(held, invoiceIds);
+
+        CourseEnrollment again = enrollByStaff(student, course);
+
+        assertThat(again.getSeatHeldUntil()).isNotNull();
+        assertThat(heldInvoicesOf(again)).hasSize(3).doesNotContainAnyElementsOf(invoiceIds);
     }
 }

@@ -182,7 +182,8 @@ public class CreditNote {
         if (!offsetAmount.value().isZero() && offsetAmount.equals(invoiceOutstandingAmount)) {
             throw new IllegalStateException("Covering the whole unpaid debt of an invoice requires its cancellation");
         }
-        return new InvoiceCreditNoteApplication(CreditNoteApplicationKind.DEBT_REDUCTION, offsetAmount, freeCreditAmount, lineCredits());
+        return new InvoiceCreditNoteApplication(CreditNoteApplicationKind.DEBT_REDUCTION, offsetAmount, freeCreditAmount, lineCredits(),
+                reason == CreditNoteReason.COURSE_SEAT_RELEASED);
     }
 
     public InvoiceCreditNoteApplication toInvoiceCancellationApplication(boolean releasesChargeKeys) {
