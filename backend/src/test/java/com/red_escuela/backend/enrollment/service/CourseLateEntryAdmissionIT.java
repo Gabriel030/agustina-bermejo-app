@@ -1,5 +1,8 @@
 package com.red_escuela.backend.enrollment.service;
 
+import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
+import com.red_escuela.backend.billing.entity.PaymentPlanOption;
+import com.red_escuela.backend.billing.entity.PaymentPlanSelection;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
@@ -300,5 +303,71 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
         assertThat(reload(waiting).getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
         assertThat(reload(waiting).getSeatHeldUntil()).isNotNull();
         assertThat(heldInvoicesOf(reload(waiting))).hasSize(3);
+    }
+
+    private void assertReleasedWithCredit(CourseEnrollment held, List<Long> invoiceIds) {
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
+        assertThat(columnOf(invoiceIds, "payment_status")).containsExactly("PAID", "CANCELLED", "CANCELLED");
+        assertThat(jdbc.queryForObject("select free_credit_amount from credit_note where invoice_id = ? and reason = 'COURSE_SEAT_RELEASED'",
+                BigDecimal.class, invoiceIds.getFirst())).isEqualByComparingTo("15000");
+    }
+
+    @Test
+    void anExpiredSeatWithSomeMonthsPaidKeepsThemAsCreditAndChargesThemAgainOnReentry() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        LateCourse course = persistStartedCourse(6, 1);
+        Person admin = persistAdministrative();
+        CourseEnrollment held = enrollByStaff(student, course);
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        payInCash(student, admin, invoiceIds.getFirst());
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertReleasedWithCredit(held, invoiceIds);
+
+        CourseEnrollment again = enrollByStaff(student, course);
+
+        assertThat(again.getSeatHeldUntil()).isNotNull();
+        assertThat(heldInvoicesOf(again)).hasSize(3).doesNotContainAnyElementsOf(invoiceIds);
+    }
+
+    @Test
+    void theMonthsBetweenTheAdmissionAndTheFirstMonthlyRunAreBilled() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        LateCourse course = persistStartedCourse(6);
+        Person admin = persistAdministrative();
+        CourseEnrollment held = enrollByStaff(student, course);
+        heldInvoicesOf(held).forEach(invoiceId -> payInCash(student, admin, invoiceId));
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.ENROLLED));
+        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(jdbc.queryForObject(
+                "select count(*) from invoice_line where course_enrollment_id = ?", Integer.class, held.getId())).isEqualTo(3));
+        chooseMonthlyPlan(held, course, admin);
+
+        LocalDate twoMonthsLater = LocalDate.of(2031, 3, 5);
+        MutableClock.INSTANCE.setDate(twoMonthsLater);
+        List<Long> issued = rowProcessor.reportCourseEnrollmentIssuance(held.getId(), YearMonth.from(twoMonthsLater), twoMonthsLater).issuedInvoiceIds();
+
+        assertThat(issued).hasSize(2).extracting(id -> invoiceRepository.findInvoiceWithLinesById(id).orElseThrow().getPeriod())
+                .containsExactly(YearMonth.of(2031, 2), YearMonth.of(2031, 3));
+    }
+
+    private void chooseMonthlyPlan(CourseEnrollment enrollment, LateCourse course, Person admin) {
+        transactionTemplate.executeWithoutResult(status -> {
+            PaymentPlanOption option = new PaymentPlanOption();
+            option.setCourseId(course.courseId());
+            option.setDescription("Mensual");
+            option.setCadence(PaymentPlanCadence.MONTHLY);
+            option.setCreatedByPersonId(admin.getId());
+            entityManager.persist(option);
+            PaymentPlanSelection selection = new PaymentPlanSelection();
+            selection.setCourseEnrollment(entityManager.find(CourseEnrollment.class, enrollment.getId()));
+            selection.setPaymentPlanOption(option);
+            selection.setEffectiveFrom(YearMonth.from(LATE_ENTRY_DAY));
+            selection.setCreatedByPersonId(admin.getId());
+            entityManager.persist(selection);
+        });
     }
 }

@@ -407,6 +407,13 @@ public class Invoice {
         }
     }
 
+    public void releaseChargeKeysOfInvoiceReturnedAsCredit() {
+        if (paymentStatus != InvoicePaymentStatus.PAID || lines.stream().anyMatch(line -> !line.calculateCreditableAmount().value().isZero())) {
+            throw new IllegalStateException("Only a paid invoice fully returned as credit releases its charges: " + getId());
+        }
+        lines.forEach(InvoiceLine::releaseChargeKey);
+    }
+
     public void applyCreditNote(InvoiceCreditNoteApplication application, LocalDate businessDate, StatusChangeActor actor) {
         requireBusinessContext(businessDate, actor);
         Objects.requireNonNull(application, "application");

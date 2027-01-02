@@ -106,13 +106,13 @@ public class CourseSeatHolds {
         courseCatalogFinder.lockEdition(editionId);
         CourseEnrollment enrollment = enrollmentRepository.findByIdForUpdate(enrollmentId).orElseThrow();
         if (!enrollment.isSeatHeld() || enrollment.getSeatHeldUntil().isAfter(LocalDateTime.now(clock))
-                || hasReceiptUnderReviewOrApproved(enrollmentId) || hasSettledEveryCharge(enrollmentId)) {
+                || hasPaymentStillBeingProcessed(enrollmentId) || hasSettledEveryCharge(enrollmentId)) {
             return;
         }
         enrollment.setStatus(EnrollmentStatus.WAITLIST_EXPIRED);
         enrollmentRepository.save(enrollment);
         suspendModuleEnrollments(enrollment);
-        cancelChargesOfReleasedSeat(enrollmentId);
+        releaseChargesOfExpiredSeat(enrollment);
         auditTrail.record(new AuditRecord(AuditAction.WAITLIST_EXPIRED, AuditEntityType.COURSE_ENROLLMENT, enrollmentId,
                 "WAITLISTED", "WAITLIST_EXPIRED", null));
         eventPublisher.publishEvent(CourseSeatHoldExpiredEvent.expiredFor(enrollmentId, enrollment.getStudent().getPerson().getId(),
@@ -127,10 +127,21 @@ public class CourseSeatHolds {
         }
     }
 
-    private boolean hasReceiptUnderReviewOrApproved(Long enrollmentId) {
+    private void releaseChargesOfExpiredSeat(CourseEnrollment enrollment) {
+        for (CourseEnrollmentApplication application : applicationRepository.findActiveByCourseEnrollmentId(enrollment.getId())) {
+            invoiceCancellation.releaseChargesOfExpiredSeat(application.coveredInvoiceIds(), enrollment.getCourse().getName());
+        }
+    }
+
+    private boolean hasPaymentStillBeingProcessed(Long enrollmentId) {
         return applicationRepository.findActiveByCourseEnrollmentId(enrollmentId).stream()
                 .flatMap(application -> application.coveredInvoiceIds().stream())
-                .anyMatch(receiptFinder::isLatestReceiptPendingReviewOrApproved);
+                .anyMatch(this::isPaymentStillBeingProcessed);
+    }
+
+    private boolean isPaymentStillBeingProcessed(Long invoiceId) {
+        return receiptFinder.isLatestReceiptPendingReviewOrApproved(invoiceId)
+                && !invoicePort.areCourseAdmissionInvoicesSettled(List.of(invoiceId));
     }
 
     private boolean hasSettledEveryCharge(Long enrollmentId) {
