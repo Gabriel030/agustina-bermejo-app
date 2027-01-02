@@ -3,9 +3,6 @@ package com.red_escuela.backend.enrollment.service;
 import com.red_escuela.backend.academicrecord.usecase.ReadMyCourseEnrollmentDetailUseCase;
 import com.red_escuela.backend.enrollment.dto.MyCourseEnrollmentResponse;
 import com.red_escuela.backend.enrollment.usecase.courseenrollment.ListMyCourseEnrollmentsUseCase;
-import com.red_escuela.backend.billing.entity.PaymentPlanCadence;
-import com.red_escuela.backend.billing.entity.PaymentPlanOption;
-import com.red_escuela.backend.billing.entity.PaymentPlanSelection;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycle;
 import com.red_escuela.backend.academicstructure.entity.AcademicOfferingCycleStatus;
 import com.red_escuela.backend.academicstructure.entity.Course;
@@ -298,6 +295,47 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
         assertThat(rowProcessor.reportCourseEnrollmentIssuance(held.getId(), YearMonth.from(nextMonth), nextMonth).issuedInvoiceIds()).isEmpty();
     }
 
+    private Long submitTransferFor(Student student, Long invoiceId) {
+        CourseTransferReceiptForm form = transferReceiptOf(15000);
+        return receiptSubmissionPort.submitReceiptCoveringCourseAdmission(signedInAs(student), invoiceId, form.file(), List.of(),
+                form.declaredAmount(), form.transferDate(), form.operationNumber(), form.originAccount(), form.holderName(), form.bankName(),
+                newIdempotencyKey());
+    }
+
+    @Test
+    void anExpiredSeatIsNotReleasedWhileAPaymentIsUnderReview() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        CourseEnrollment held = enrollByStaff(student, persistStartedCourse(6, 1));
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        submitTransferFor(student, invoiceIds.getFirst());
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLISTED);
+        assertThat(columnOf(invoiceIds, "payment_status")).doesNotContain("CANCELLED");
+    }
+
+    @Test
+    void aTransferApprovedForLessThanTheInstallmentStaysAsCreditWhenTheSeatExpires() {
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
+        Student student = persistStudent();
+        CourseEnrollment held = enrollByStaff(student, persistStartedCourse(6, 1));
+        List<Long> invoiceIds = heldInvoicesOf(held);
+        Long receiptId = submitTransferFor(student, invoiceIds.getFirst());
+        approvePaymentReceiptUseCase.approve(receiptId, persistAdministrative().getId(),
+                new PaymentVerification(ars(BigDecimal.valueOf(10000)), null, "Transferencia por un monto menor"));
+
+        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY.plusDays(4));
+        expiryJob.expireWaitlists();
+
+        assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.WAITLIST_EXPIRED);
+        assertThat(columnOf(invoiceIds, "payment_status")).containsOnly("CANCELLED");
+        assertThat(jdbc.queryForObject("select unallocated_credit_amount from student_current_account where id = (select student_current_account_id from invoice where id = ?)",
+                BigDecimal.class, invoiceIds.getFirst())).isEqualByComparingTo("10000");
+    }
+
     @Test
     void anUnpaidSeatIsReleasedAfterSeventyTwoHoursAndTheNextWaitlistedStudentGetsAHeldSeat() {
         MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
@@ -348,43 +386,5 @@ class CourseLateEntryAdmissionIT extends AbstractIntegrationTest {
 
         assertThat(again.getSeatHeldUntil()).isNotNull();
         assertThat(heldInvoicesOf(again)).hasSize(3).doesNotContainAnyElementsOf(invoiceIds);
-    }
-
-    @Test
-    void theMonthsBetweenTheAdmissionAndTheFirstMonthlyRunAreBilled() {
-        MutableClock.INSTANCE.setDate(LATE_ENTRY_DAY);
-        Student student = persistStudent();
-        LateCourse course = persistStartedCourse(6);
-        Person admin = persistAdministrative();
-        CourseEnrollment held = enrollByStaff(student, course);
-        heldInvoicesOf(held).forEach(invoiceId -> payInCash(student, admin, invoiceId));
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(reload(held).getStatus()).isEqualTo(EnrollmentStatus.ENROLLED));
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> assertThat(jdbc.queryForObject(
-                "select count(*) from invoice_line where course_enrollment_id = ?", Integer.class, held.getId())).isEqualTo(3));
-        chooseMonthlyPlan(held, course, admin);
-
-        LocalDate twoMonthsLater = LocalDate.of(2031, 3, 5);
-        MutableClock.INSTANCE.setDate(twoMonthsLater);
-        List<Long> issued = rowProcessor.reportCourseEnrollmentIssuance(held.getId(), YearMonth.from(twoMonthsLater), twoMonthsLater).issuedInvoiceIds();
-
-        assertThat(issued).hasSize(2).extracting(id -> invoiceRepository.findInvoiceWithLinesById(id).orElseThrow().getPeriod())
-                .containsExactly(YearMonth.of(2031, 2), YearMonth.of(2031, 3));
-    }
-
-    private void chooseMonthlyPlan(CourseEnrollment enrollment, LateCourse course, Person admin) {
-        transactionTemplate.executeWithoutResult(status -> {
-            PaymentPlanOption option = new PaymentPlanOption();
-            option.setCourseId(course.courseId());
-            option.setDescription("Mensual");
-            option.setCadence(PaymentPlanCadence.MONTHLY);
-            option.setCreatedByPersonId(admin.getId());
-            entityManager.persist(option);
-            PaymentPlanSelection selection = new PaymentPlanSelection();
-            selection.setCourseEnrollment(entityManager.find(CourseEnrollment.class, enrollment.getId()));
-            selection.setPaymentPlanOption(option);
-            selection.setEffectiveFrom(YearMonth.from(LATE_ENTRY_DAY));
-            selection.setCreatedByPersonId(admin.getId());
-            entityManager.persist(selection);
-        });
     }
 }

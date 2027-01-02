@@ -10,22 +10,11 @@ import java.util.stream.Stream;
 public final class CoursePlanningPeriods {
 
     public List<YearMonth> periodsToPlan(CourseInvoicePlanningFacts facts) {
-        return facts.cadence() == PaymentPlanCadence.MONTHLY ? monthlyPeriods(facts) : upfrontPeriods(facts);
+        return facts.cadence() == PaymentPlanCadence.MONTHLY ? List.of(facts.month()) : upfrontPeriods(facts);
     }
 
     public CourseInstallmentMode modeOf(CourseInvoicePlanningFacts facts) {
         return facts.cadence() == PaymentPlanCadence.MONTHLY ? CourseInstallmentMode.MONTHLY : CourseInstallmentMode.UPFRONT;
-    }
-
-    private List<YearMonth> monthlyPeriods(CourseInvoicePlanningFacts facts) {
-        YearMonth month = facts.month();
-        YearMonth from = facts.unbilledSinceAdmission();
-        if (from == null || !from.isBefore(month) || month.isAfter(YearMonth.from(facts.issueDate()))) {
-            return List.of(month);
-        }
-        return Stream.iterate(from, period -> !period.isAfter(month), period -> period.plusMonths(1))
-                .filter(period -> period.equals(month) || !facts.issuedPeriods().contains(period))
-                .toList();
     }
 
     private List<YearMonth> upfrontPeriods(CourseInvoicePlanningFacts facts) {

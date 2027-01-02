@@ -222,6 +222,7 @@ GET /students/cohort-codes,academic,student,ROLE
 GET /students/export,academic,student,ROLE
 GET /students/{id},academic,student,ROLE
 GET /students/{id}/billing-overview,academic+billing,student+enrollment+payment,ROLE
+GET /students/{id}/course-enrollment-preview,academic,enrollment,ROLE
 GET /students/{id}/course-enrollments,academic,student+enrollment,ROLE
 GET /students/{id}/documents,academic,student,ROLE
 GET /students/{id}/passkeys,academic+identity,person+student,ROLE

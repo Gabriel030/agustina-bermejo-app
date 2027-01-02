@@ -60,16 +60,8 @@ public class CourseInvoicePlanningContextLoader {
                 .map(standing -> standing.status().stopsBilling()).orElse(false);
         CourseInvoicePlanningFacts facts = new CourseInvoicePlanningFacts(enrollmentId, month, today, enrollment.status() == EnrollmentStatus.ENROLLED, suspended,
                 selection != null, cadence, selection == null ? null : firstUpfrontPeriod(selection.getEffectiveFrom(), enrollment, recurring), selection == null ? null : selection.getScopeMonths(),
-                enrollment::termContains, enrollment.durationMonths(), periods, recurring.size(), configurationReader.courseTermsEffectiveOn(enrollment.courseId(), today).monthlyInstallmentDueDays(), issueDate,
-                unbilledSinceAdmission(recurring));
+                enrollment::termContains, enrollment.durationMonths(), periods, recurring.size(), configurationReader.courseTermsEffectiveOn(enrollment.courseId(), today).monthlyInstallmentDueDays(), issueDate);
         return new CourseContext(facts, selection, enrollment);
-    }
-
-    private static YearMonth unbilledSinceAdmission(List<Invoice> recurring) {
-        if (recurring.isEmpty() || recurring.stream().anyMatch(i -> i.getIssuingReason() != InvoiceIssuingReason.COURSE_ADMISSION)) {
-            return null;
-        }
-        return recurring.stream().map(Invoice::getPeriod).max(Comparator.naturalOrder()).orElseThrow().plusMonths(1);
     }
 
     private static YearMonth firstUpfrontPeriod(YearMonth selectedFrom, CourseEnrollmentBilling enrollment, List<Invoice> recurring) {

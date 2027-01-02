@@ -106,7 +106,7 @@ public class CourseSeatHolds {
         courseCatalogFinder.lockEdition(editionId);
         CourseEnrollment enrollment = enrollmentRepository.findByIdForUpdate(enrollmentId).orElseThrow();
         if (!enrollment.isSeatHeld() || enrollment.getSeatHeldUntil().isAfter(LocalDateTime.now(clock))
-                || hasPaymentStillBeingProcessed(enrollmentId) || hasSettledEveryCharge(enrollmentId)) {
+                || hasPaymentUnderReview(enrollmentId) || hasSettledEveryCharge(enrollmentId)) {
             return;
         }
         enrollment.setStatus(EnrollmentStatus.WAITLIST_EXPIRED);
@@ -133,15 +133,10 @@ public class CourseSeatHolds {
         }
     }
 
-    private boolean hasPaymentStillBeingProcessed(Long enrollmentId) {
+    private boolean hasPaymentUnderReview(Long enrollmentId) {
         return applicationRepository.findActiveByCourseEnrollmentId(enrollmentId).stream()
                 .flatMap(application -> application.coveredInvoiceIds().stream())
-                .anyMatch(this::isPaymentStillBeingProcessed);
-    }
-
-    private boolean isPaymentStillBeingProcessed(Long invoiceId) {
-        return receiptFinder.isLatestReceiptPendingReviewOrApproved(invoiceId)
-                && !invoicePort.areCourseAdmissionInvoicesSettled(List.of(invoiceId));
+                .anyMatch(receiptFinder::isLatestReceiptPendingReview);
     }
 
     private boolean hasSettledEveryCharge(Long enrollmentId) {
